@@ -1,0 +1,2194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#211c27">
+  <meta name="description" content="A little museum for Nithish and Bhavya. Made to wander through together.">
+  <title>OUR MUSEUM · Nithish & Bhavya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='82'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E">
+  <script src="./config.js"></script>
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+  <script type="importmap">
+  {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+  </script>
+  <style>
+    :root{--ink:#fdf9f4;--muted:#c9c0bd;--pink:#f4a6b7;--rose:#d9829a;--gold:#e7cc91;--sage:#bfd0b6;--glass:rgba(34,27,34,.72);--line:rgba(255,255,255,.15);--serif:'Playfair Display',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif}
+    *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#28252d;color:var(--ink);font-family:var(--sans);-webkit-tap-highlight-color:transparent}button,input{font:inherit}button{color:inherit}#world{position:fixed;inset:0;display:block;outline:none;touch-action:none}#grain{position:fixed;inset:0;pointer-events:none;opacity:.13;z-index:1;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E")}
+    .screen{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(ellipse at 48% 38%,rgba(108,78,86,.62),rgba(26,22,30,.96) 72%),#201b25;padding:20px;transition:opacity .65s,visibility .65s}.screen.hidden{opacity:0;visibility:hidden;pointer-events:none}.entry-card{width:min(520px,100%);padding:42px 44px;border:1px solid rgba(255,235,220,.21);border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.025));box-shadow:0 32px 100px #110e16aa;backdrop-filter:blur(24px);text-align:center}.eyebrow{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}.entry-card h1{font:500 clamp(40px,10vw,66px)/1.05 var(--serif);letter-spacing:-.04em;margin:12px 0 8px}.entry-card .intro{color:#ded3d1;font:italic 16px var(--serif);margin:0 0 28px}.entry-form{display:grid;gap:13px;text-align:left}.entry-form label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#d7c9c8}.entry-form input{width:100%;border-radius:12px;border:1px solid #ffffff28;background:#17141dbb;padding:14px 15px;color:#fff;outline:0}.entry-form input:focus{border-color:#f4a6b7a8;box-shadow:0 0 0 3px #f4a6b71c}.roles{display:grid;grid-template-columns:1fr 1fr;gap:9px}.role-option{border:1px solid #ffffff27;background:#ffffff08;border-radius:13px;padding:13px 9px;cursor:pointer;transition:.2s}.role-option b{display:block;font:500 17px var(--serif)}.role-option span{display:block;color:#cabfc0;font-size:11px;margin-top:4px}.role-option.selected{border-color:var(--pink);background:#f4a6b71e;box-shadow:inset 0 0 0 1px #f4a6b744}.primary{border:0;border-radius:13px;padding:15px;background:linear-gradient(120deg,#f0aabc,#c87591);color:#281923;font-weight:700;cursor:pointer;box-shadow:0 10px 30px #c8759140;transition:transform .2s,filter .2s}.primary:hover{transform:translateY(-1px);filter:brightness(1.06)}.fine-print{font-size:11px;line-height:1.65;color:#bdb2b2;margin:15px 2px 0}.entry-error{color:#ffc4c4;font-size:12px;min-height:16px;text-align:center}.entry-footer{margin-top:20px;color:#b6aaa9;font:italic 12px var(--serif)}
+    #hud{position:fixed;inset:0;z-index:3;pointer-events:none;transition:opacity .4s}.hud-hidden{opacity:0;pointer-events:none!important}.topbar{position:absolute;top:max(18px,env(safe-area-inset-top));left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand-chip,.status-chip,.tool-btn,.room-toast,.tip,.interact-prompt,.mobile-controls,.action-dock{pointer-events:auto;backdrop-filter:blur(18px);background:var(--glass);border:1px solid var(--line);box-shadow:0 12px 40px #15111a25}.brand-chip{display:flex;align-items:center;gap:12px;padding:10px 15px;border-radius:15px}.brand-mark{color:var(--pink);font-size:20px}.brand-name{font:500 15px var(--serif);letter-spacing:.02em}.brand-sub{font-size:9px;color:#c4b8b8;letter-spacing:.15em;text-transform:uppercase;margin-top:2px}.top-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.tool-btn{border-radius:12px;padding:11px 14px;cursor:pointer;font-size:12px;font-weight:600;transition:background .2s,border-color .2s,transform .2s}.tool-btn:hover{background:#473945db;border-color:#f2cad269;transform:translateY(-1px)}.tool-btn .icon{margin-right:6px}.tool-btn.accent{border-color:#efabbc6e;background:#613e4ecc}.status-row{position:absolute;left:20px;top:83px;display:flex;gap:7px;align-items:center;pointer-events:none}.status-chip{border-radius:999px;padding:7px 10px;font-size:10px;color:#eee4e0;display:flex;gap:6px;align-items:center}.dot{width:6px;height:6px;border-radius:50%;background:#e7bf86;box-shadow:0 0 8px currentColor}.dot.online{background:#9dccaa}.dot.offline{background:#e9ad8f}.room-toast{position:absolute;top:21%;left:50%;transform:translateX(-50%);border-radius:999px;padding:8px 17px;color:#f2e8df;letter-spacing:.16em;text-transform:uppercase;font-size:10px;white-space:nowrap}.tip{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:20px;border-radius:14px;padding:11px 14px;color:#ded5d3;font-size:11px}.tip strong{color:#fff}.interact-prompt{display:none;position:absolute;bottom:25%;left:50%;transform:translateX(-50%);border-radius:999px;padding:11px 18px;background:#342833e8;border-color:#f4a6b76b;cursor:pointer;font-size:12px}.interact-prompt.visible{display:block}.action-dock{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:8px;border-radius:18px}.dock-btn{width:42px;height:42px;border:1px solid #ffffff1c;border-radius:13px;background:#ffffff0b;cursor:pointer;font-size:17px;transition:.2s}.dock-btn:hover{background:#f3adbc25;transform:translateY(-2px)}.dock-btn small{display:block;font-size:8px;color:#ddd;white-space:nowrap}.mobile-controls{display:none;position:absolute;left:18px;bottom:28px;width:128px;height:128px;border-radius:50%;background:#251e2d77;touch-action:none}.joy-knob{position:absolute;left:37px;top:37px;width:54px;height:54px;border-radius:50%;background:#f5c2cf53;border:1px solid #ffe7ec9c;box-shadow:inset 0 0 18px #ffc9d422}.mobile-look-hint{display:none;position:absolute;right:24px;bottom:35px;font-size:10px;color:#ffffffa0;pointer-events:none}.toast-stack{position:absolute;top:100px;left:50%;transform:translateX(-50%);display:grid;gap:7px;pointer-events:none}.toast{padding:10px 15px;border:1px solid #ffffff24;background:#2d2531e8;border-radius:999px;font-size:12px;box-shadow:0 10px 40px #0004;animation:toast-in .3s ease both}@keyframes toast-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+    .modal{position:fixed;z-index:8;inset:0;display:none;place-items:center;padding:18px;background:#17131bb3;backdrop-filter:blur(8px)}.modal.open{display:grid}.modal-card{width:min(660px,100%);max-height:min(88vh,850px);overflow:auto;border:1px solid #fff2;border-radius:23px;padding:25px;background:linear-gradient(145deg,#352d39f5,#241f29f7);box-shadow:0 30px 100px #0008}.modal-head{display:flex;justify-content:space-between;align-items:start;margin-bottom:16px}.modal-title{font:500 26px var(--serif);margin:0}.modal-sub{color:#c8bdbd;font-size:12px;line-height:1.6;margin-top:4px}.close-btn{width:34px;height:34px;border:1px solid #fff2;border-radius:50%;background:#ffffff0b;cursor:pointer;font-size:18px}.photo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}.photo-tile{position:relative;aspect-ratio:1;border-radius:11px;overflow:hidden;border:1px solid #fff2;background:linear-gradient(135deg,#8a6471,#343047);cursor:pointer}.photo-tile img{width:100%;height:100%;object-fit:cover}.photo-tile span{position:absolute;bottom:0;left:0;right:0;padding:6px;color:white;font-size:9px;background:linear-gradient(transparent,#000b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.photo-tile.selected{outline:2px solid var(--pink);outline-offset:1px}.photo-tile .heartmark{position:absolute;right:6px;top:5px;color:#ffb3c1;text-shadow:0 2px 5px #000;font-size:14px}.editor-row{display:grid;grid-template-columns:140px 1fr;gap:14px;align-items:start}    .preview-art{width:140px;aspect-ratio:4/3;border-radius:12px;border:1px solid #fff3;background:#ffffff0b;object-fit:contain}.field{display:grid;gap:6px;margin-bottom:10px}.field label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#cfbfc1}.field input,.field textarea,.field select{width:100%;border:1px solid #ffffff26;border-radius:10px;background:#17141cbf;color:white;padding:10px 11px;outline:none}.field textarea{resize:vertical;min-height:58px}.editor-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.sub-btn{border:1px solid #ffffff2b;border-radius:10px;background:#ffffff0b;padding:10px 12px;cursor:pointer;font-size:12px}.sub-btn:hover{background:#ffffff18}.sub-btn.delete{color:#ffc2c2;margin-left:auto}.empty-grid{grid-column:1/-1;padding:24px;text-align:center;color:#cbbfc0;border:1px dashed #fff3;border-radius:12px;font-size:13px}.dropzone{border:1px dashed #f1b0c26e;border-radius:15px;padding:17px;text-align:center;color:#d8cacc;background:#ffffff06;font-size:12px;cursor:pointer}.dropzone b{color:#fff}.stats{font-size:10px;color:#c1b5b7;text-align:right;margin-top:7px}
+    .question-card{text-align:center;width:min(520px,100%);padding:34px}.question-card h2{font:500 clamp(28px,7vw,42px) var(--serif);margin:7px 0 26px}.question-buttons{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}.yes-button,.no-button{min-width:125px;border:0;border-radius:13px;padding:13px 19px;cursor:pointer;font-weight:700;transition:transform .2s,filter .2s}.yes-button{color:#2b1c23;background:linear-gradient(120deg,#ffd9bd,#e989a7);box-shadow:0 7px 25px #eb91a844}.no-button{color:#f5dfe1;background:#ffffff0c;border:1px solid #fff2}.cinema{font:500 clamp(32px,8vw,66px) var(--serif);color:#ffe2cf;text-shadow:0 0 40px #f0b6ca;letter-spacing:.04em}.export-note{font-size:11px;color:#c8bdc0;line-height:1.65}
+    .room-toast{top:122px;left:20px;max-width:min(70vw,260px);transform:none;border-radius:10px;padding:7px 11px;letter-spacing:.12em;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    @media(max-width:700px){.topbar{left:12px;right:12px;top:max(10px,env(safe-area-inset-top))}.brand-chip{padding:9px 11px}.brand-sub{display:none}.brand-name{font-size:13px}.top-actions{gap:5px;max-width:65%}.tool-btn{padding:10px 10px;font-size:11px}.tool-btn .label{display:none}.tool-btn .icon{margin:0}.status-row{left:13px;top:61px}.status-chip{font-size:9px;padding:6px 8px}.room-toast{top:96px;left:13px;font-size:9px}.tip{display:none}.action-dock{bottom:18px;left:auto;right:13px;transform:none;gap:5px;padding:6px}.dock-btn{width:37px;height:39px}.mobile-controls{display:block}.mobile-look-hint{display:block}.interact-prompt{bottom:23%}.entry-card{padding:30px 23px}.modal-card{padding:20px}.photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.editor-row{grid-template-columns:100px 1fr}.preview-art{width:100px}.fine-print{font-size:10px}}
+    @media(max-height:520px) and (orientation:landscape){.entry-card{padding:18px 28px}.entry-card h1{font-size:42px}.entry-card .intro{margin-bottom:12px}.entry-form{gap:8px}.entry-form input{padding:10px}.entry-footer{margin-top:8px}.tip{display:none}}
+    [hidden]{display:none!important}.screen{display:flex;overflow-y:auto}.entry-card{margin:auto;flex-shrink:0}.manage-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff20}.manage-row span{min-width:0;flex:1;overflow-wrap:anywhere}.manage-row button{flex-shrink:0}.manage-wall-title{padding:12px 0 3px;color:var(--gold);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+    #frameCaption{font-size:18px;min-height:100px;line-height:1.4}
+    @media(pointer:coarse){.mobile-controls{display:block;pointer-events:auto;touch-action:none;user-select:none;bottom:max(24px,env(safe-area-inset-bottom))}.mobile-look-hint{display:block}.tip{display:none}.action-dock{left:auto;right:12px;transform:none;bottom:18px}}
+    @media(any-pointer:coarse){.mobile-controls{display:block;pointer-events:auto;touch-action:none;user-select:none}.mobile-look-hint{display:block}}
+  .brand-chip{color:inherit;cursor:pointer}.brand-name,.brand-sub{display:block}.place-thumbs{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px}.place-thumb{flex:0 0 68px;width:68px;height:60px;padding:2px;border:2px solid transparent;border-radius:9px;background:#463841;cursor:pointer}.place-thumb.selected{border-color:#f5bbcd}.place-thumb img{width:100%;height:100%;object-fit:cover;border-radius:5px}.birthday-banner{position:fixed;z-index:12;top:19%;left:50%;transform:translateX(-50%);padding:14px 24px;border:1px solid #f6d18a99;border-radius:18px;background:linear-gradient(135deg,#533a50ed,#87566beb);color:#fff1d9;box-shadow:0 10px 40px #40293855;font:500 clamp(19px,4vw,32px) Georgia,serif;text-align:center;pointer-events:none;animation:birthday-in .5s ease both}@keyframes birthday-in{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+  .jump-button{position:absolute;right:24px;bottom:100px;width:54px;height:54px;border:1px solid #ffffff30;border-radius:17px;background:#342833e8;box-shadow:0 12px 40px #15111a55;cursor:pointer;font-size:21px;line-height:1;pointer-events:auto}.jump-button small{display:block;margin-top:3px;font-size:9px;color:#eee4e0}.jump-button:hover{background:#473945db;border-color:#f2cad269}
+  @media(max-width:700px){.jump-button{right:18px;bottom:max(86px,calc(env(safe-area-inset-bottom) + 76px));width:50px;height:50px}}
+  .interact-prompt.gift-prompt{border-color:#f5d894;background:linear-gradient(120deg,#5a3d4beF,#68434eF2);color:#fff1cf;box-shadow:0 0 24px #f4c77c66,0 10px 40px #15111a55;text-shadow:0 0 12px #f4c77c;animation:gift-glow 1.8s ease-in-out infinite alternate}
+  @keyframes gift-glow{to{box-shadow:0 0 34px #f4c77c99,0 10px 40px #15111a55}}
+  .birthday-message-card{width:min(650px,100%);padding:clamp(20px,5vw,38px);border-color:#f0d4a266;background:radial-gradient(ellipse at 50% 0%,#6a4b50f5,#302631fa 68%);text-align:center}
+  .birthday-message-card h2{margin:8px 0 22px;color:#ffe7c0;font:500 clamp(25px,6vw,40px)/1.15 var(--serif)}
+  .birthday-message{margin:0;color:#fff4ec;font:400 clamp(15px,3.8vw,19px)/1.85 var(--serif);text-align:left;white-space:pre-line;overflow-wrap:anywhere;letter-spacing:.005em}
+  .birthday-message-card .close-btn{position:absolute;right:18px;top:18px}
+  .birthday-message-card{position:relative}
+  #herWelcomeModal{background:#26192380;backdrop-filter:blur(2px)}
+  .welcome-card{position:relative;width:min(470px,100%);padding:clamp(25px,7vw,48px);text-align:center;overflow:hidden;border:1px solid #e9c88e;border-radius:25px;background:radial-gradient(ellipse at 50% 0%,#856071,#493444 56%,#2f2633);box-shadow:0 0 0 5px #d9b47833,0 22px 75px #24151e99}
+  .welcome-card:before,.welcome-card:after{content:'♥';position:absolute;top:16px;color:#f6d59c;font-size:24px}.welcome-card:before{left:20px}.welcome-card:after{right:20px}
+  .welcome-card h2{font:500 clamp(30px,7vw,48px)/1.12 var(--serif);color:#ffdfaa;margin:14px 0;text-shadow:0 0 25px #f6c18b77}
+  .welcome-card p{font:400 16px/1.65 var(--serif);color:#fff0e5;margin:12px 0 22px}
+  .welcome-seal{display:inline-grid;place-items:center;width:58px;height:58px;border:1px solid #f4d196;border-radius:50%;color:#f8d49b;font-size:29px;box-shadow:0 0 22px #f5c67b55}
+  @media(max-width:520px),(pointer:coarse) and (max-width:650px){
+    .mobile-controls{width:108px;height:108px;left:12px;bottom:max(18px,env(safe-area-inset-bottom))}
+    .joy-knob{width:44px;height:44px;left:32px;top:32px}
+    .action-dock{display:grid;grid-template-columns:repeat(3,36px);gap:4px;right:10px;bottom:max(15px,env(safe-area-inset-bottom));padding:5px}
+    .dock-btn{width:36px;height:36px;font-size:15px}.dock-btn small{font-size:8px}
+    .jump-button{right:12px;bottom:105px;width:45px;height:45px}
+    .mobile-look-hint{right:70px;bottom:116px;font-size:9px}
+    .status-row{max-width:calc(100vw - 24px);overflow:hidden;gap:4px}.status-chip{white-space:nowrap}
+  }
+  @media(pointer:coarse) and (max-height:500px) and (min-width:521px){
+    .mobile-controls{width:94px;height:94px;left:12px;bottom:12px}.joy-knob{width:40px;height:40px;left:27px;top:27px}
+    .action-dock{bottom:10px;right:10px;gap:4px}.dock-btn{width:35px;height:35px}
+    .jump-button{bottom:66px;right:12px;width:40px;height:40px}.mobile-look-hint{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){.welcome-seal,.birthday-banner,.interact-prompt.gift-prompt{animation:none}}
+  </style>
+</head>
+<body>
+  <canvas id="world" aria-label="Walk through the OUR-MUSEUM"></canvas><div id="grain"></div>
+  <section class="screen" id="entryScreen">
+    <div class="entry-card">
+      <div class="eyebrow">A little place for our story</div>
+      <h1>OUR<br>MUSEUM</h1>
+      <p class="intro">Made with love, for Bhavya.</p>
+      <form class="entry-form" id="entryForm">
+        <div><label for="visitorName">Your name</label><input id="visitorName" value="Nithish" maxlength="32" autocomplete="name"></div>
+        <div><label>Choose your place</label><div class="roles"><button class="role-option selected" type="button" data-role="him"><b>Him</b><span>Nithish</span></button><button class="role-option" type="button" data-role="her"><b>Her</b><span>Bhavya</span></button></div></div>
+        <div><label for="roomCode">Our secret code</label><input id="roomCode" inputmode="numeric" placeholder="Enter your code" maxlength="12" autocomplete="off" required></div>
+        <button class="primary" id="enterButton" type="submit">Open the doors <span aria-hidden="true">↗</span></button>
+        <div class="entry-error" id="entryError" role="status"></div>
+      </form>
+      <p class="fine-print">Enter together from your own devices. Your photos are kept in your browser and shared live with each other while you explore.</p>
+      <div class="entry-footer">Nithish &amp; Bhavya · Forever starts today</div>
+    </div>
+  </section>
+  <main id="hud" class="hud-hidden" aria-label="Museum controls">
+    <div class="topbar">
+      <button class="brand-chip" id="editMuseumTitle" title="Edit museum title"><span class="brand-mark">✧</span><span><span class="brand-name" id="museumTitleDisplay">Nithish ❤️ Bhavya</span><span class="brand-sub">OUR MUSEUM · 15.07</span></span></button>
+      <div class="top-actions">
+        <button class="tool-btn" data-editor hidden id="photosButton"><span class="icon">▧</span><span class="label">Add photos</span></button>
+        <button class="tool-btn" data-editor hidden id="arrangeButton"><span class="icon">⠿</span><span class="label">Frames</span></button>
+        <button class="tool-btn" id="previewButton"><span class="icon">◉</span><span class="label">Preview</span></button>
+        <button class="tool-btn" id="cameraButton"><span class="icon">◌</span><span class="label">Camera</span></button>
+        <button class="tool-btn accent" id="proposeButton"><span class="icon">💍</span><span class="label">Ring</span></button>
+      </div>
+    </div>
+    <div class="status-row"><div class="status-chip"><i class="dot offline" id="liveDot"></i><span id="liveLabel">Connecting…</span></div><div class="status-chip" id="partnerLabel">Waiting for your person</div><div class="status-chip" id="saveLabel">Saved on this device</div></div>
+    <div class="room-toast" id="roomLabel">GRAND ENTRANCE</div>
+    <div class="toast-stack" id="toastStack"></div>
+    <button class="interact-prompt" id="interactPrompt">E &nbsp; Sit together</button>
+    <button class="jump-button" id="jumpButton" type="button" aria-label="Jump" title="Jump (Space)">↑<small>Jump</small></button>
+    <div class="tip"><strong>W A S D</strong> wander · <strong>Space</strong> jump · <strong>C</strong> view · <strong>E</strong> sit · <strong>P</strong> ring · <strong>Ctrl+Z</strong> undo</div>
+    <div class="mobile-controls" id="joystick"><div class="joy-knob" id="joyKnob"></div></div><div class="mobile-look-hint">Drag here to look</div>
+    <div class="action-dock"><button class="dock-btn" data-emote="wave" title="Wave">✋<small>Wave</small></button><button class="dock-btn" data-emote="dance" title="Dance">♫<small>Dance</small></button><button class="dock-btn" data-emote="laugh" title="Laugh">😄<small>Laugh</small></button><button class="dock-btn" data-emote="hug" title="Hug">♡<small>Hug</small></button><button class="dock-btn" data-emote="love" title="Love">❤️<small>Love</small></button><button class="dock-btn" data-emote="hands" title="Hold hands">🤝<small>Hands</small></button></div>
+  </main>
+  <input type="file" id="photoInput" hidden multiple accept="image/*"><input type="file" id="folderInput" hidden multiple webkitdirectory directory accept="image/*">
+  <section class="modal" id="photoModal" aria-modal="true" role="dialog" aria-labelledby="photoModalTitle"><div class="modal-card"><div class="modal-head"><div><div class="eyebrow">Make it yours</div><h2 class="modal-title" id="photoModalTitle">Photo studio</h2><div class="modal-sub">Your changes save on both devices while you’re together.</div></div><button class="close-btn" data-close="photoModal" aria-label="Close">×</button></div><div class="dropzone" id="dropzone"><b>Drop photos here</b><br><span>Up to 35 photos · resized on your device · JPG, PNG, WebP</span><div class="editor-actions" style="justify-content:center"><button class="sub-btn" id="choosePhotos">Choose photos</button><button class="sub-btn" id="chooseFolder">Choose a folder</button></div></div><div class="stats" id="photoStats">0 / 35 photos</div><div class="photo-grid" id="photoGrid"></div></div></section>
+  <section class="modal" id="manageModal" role="dialog" aria-modal="true"><div class="modal-card"><div class="modal-head"><div><div class="eyebrow">Gallery layout</div><h2 class="modal-title">Manage frames</h2></div><button class="close-btn" data-close="manageModal">×</button></div><div class="field"><label for="manageRoom">Room</label><select id="manageRoom"></select></div><div class="field"><label for="manageWall">Wall for new frame</label><select id="manageWall"><option value="-1">Left wall</option><option value="1">Right wall</option></select></div><div id="manageList"></div><div class="editor-actions"><button class="sub-btn" id="addFrame" type="button">+ Add frame to this wall</button><button class="sub-btn" id="moveFrames" type="button">Move frames</button></div><p class="modal-sub">Frames adapt to each photo’s shape, up to 2.1 m wide or 1.95 m tall. Remove a frame here; its photo stays in the studio.</p></div></section>
+  <section class="modal" id="viewModal" role="dialog" aria-modal="true"><div class="modal-card"><div class="modal-head"><h2 class="modal-title" id="viewTitle">A little memory</h2><button class="close-btn" data-close="viewModal">×</button></div><img id="viewPhoto" alt="Memory photo" style="width:100%;max-height:55vh;object-fit:contain"><p id="viewCaption" class="modal-sub"></p></div></section>
+  <section class="modal" id="frameModal" aria-modal="true" role="dialog" aria-labelledby="frameTitle"><div class="modal-card"><div class="modal-head"><div><div class="eyebrow" id="frameRoom">A favorite moment</div><h2 class="modal-title" id="frameTitle">Frame details</h2><div class="modal-sub">Choose a photo, optionally add a caption, crop it, or mark it as a favorite.</div></div><button class="close-btn" data-close="frameModal" aria-label="Close">×</button></div><div class="editor-row"><img class="preview-art" id="framePreview" alt="Photo preview"><div><div class="field"><label for="framePhotoSelect">Photo in this frame</label><select id="framePhotoSelect"><option value="">Choose a photo…</option></select></div><div class="field"><label for="frameCaption">Optional caption</label><textarea id="frameCaption" maxlength="120" placeholder="Leave blank for no caption"></textarea></div></div></div><div class="field"><label for="frameZoom">Zoom <span id="zoomLabel">1×</span></label><input id="frameZoom" type="range" min="1" max="3" step=".05" value="1"></div><div class="editor-actions"><button class="sub-btn" id="favoriteButton">♡ &nbsp; Mark favorite</button><button class="sub-btn" id="clearFrameButton">Remove photo</button><button class="sub-btn delete" id="saveFrameButton">Save changes</button></div></div></section>
+  <button id="exitPreview" style="display:none;position:fixed;z-index:6;right:16px;top:16px;border:1px solid #ffffff40;border-radius:99px;padding:10px 14px;background:#271f2bd9;color:white;backdrop-filter:blur(14px);cursor:pointer">Exit preview</button>
+  <section class="modal" id="questionModal" aria-modal="true" role="dialog"><div class="modal-card question-card"><div class="eyebrow">A question from the heart</div><h2>Will you be<br>my forever?</h2><div class="question-buttons"><button class="no-button" id="noButton">No 😢</button><button class="yes-button" id="yesButton">Yes, always ♥</button></div><p class="modal-sub" style="margin-top:18px">Take your time. (But the yes button is looking pretty good.)</p></div></section>
+  <section class="modal" id="celebrateModal" aria-modal="true"><div class="modal-card question-card"><div class="eyebrow">15.07 · A forever kind of day</div><div class="cinema">She said yes.</div><p class="modal-sub" style="margin:14px 0 22px">Every room, every little moment — I choose you, always.</p><button class="primary" data-close="celebrateModal">Keep wandering together</button></div></section>
+  <section class="modal" id="proposalModal" aria-modal="true"><div class="modal-card question-card"><div class="eyebrow">A little moment, just for us</div><h2 id="proposalTitle">Forever starts today.</h2><p class="modal-sub" id="proposalMessage">NITHISH ♥ BHAVYA<br>My favorite story is the one we keep writing together.</p><button class="primary" style="margin-top:20px" data-close="proposalModal">Stay right here ♥</button></div></section>
+  <section class="modal" id="birthdayMessageModal" role="dialog" aria-modal="true" aria-labelledby="birthdayMessageTitle"><div class="modal-card birthday-message-card"><button class="close-btn" data-close="birthdayMessageModal" aria-label="Close birthday message">×</button><div class="eyebrow">A little birthday note, from Nithish</div><h2 id="birthdayMessageTitle">For my sweet heart</h2><p class="birthday-message" id="birthdayMessageText"></p><button class="primary" style="margin-top:24px" data-close="birthdayMessageModal">Keep this close ♥</button></div></section>
+  <section class="modal" id="herWelcomeModal" role="dialog" aria-modal="true" aria-labelledby="herWelcomeTitle">
+    <div class="welcome-card">
+      <div class="welcome-seal" aria-hidden="true">♥</div>
+      <div class="eyebrow" style="margin-top:16px">A little birthday welcome</div>
+      <h2 id="herWelcomeTitle">Happy birthday thangoo❤️</h2>
+      <p>Every gallery holds a little piece of our story. Take your time, explore, and save the last surprise for the finale.</p>
+      <button class="primary" data-close="herWelcomeModal" type="button">Let’s explore ♥</button>
+    </div>
+  </section>
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
+
+    // === THE LITTLE WORLD ===
+    const $ = (s) => document.querySelector(s);
+    const canvas = $('#world');
+    const entryScreen = $('#entryScreen');
+    const hud = $('#hud');
+    const roomNames = ['Grand Entrance Hall','Early Memories','Trips & Adventures','Everyday Moments','The Finale'];
+    let museumTitle='Nithish ❤️ Bhavya';
+    const birthdaySeen=new Set();
+    let birthdayArrivalAnnounced=false;
+    let redrawBirthdayBoard=null;
+    const roomPlaques=[];
+    const ROOM_LENGTH = 22, ROOM_WIDTH = 18, ROOM_HEIGHT = 6, PASSAGE_WIDTH = 6, PASSAGE_HEIGHT = 3.4, MAX_PHOTOS = 35, MAX_FRAMES_PER_WALL = 6;
+    const DEFAULT_FRAME_ASPECT=4/3,MAX_FRAME_WIDTH=2.55,MAX_FRAME_HEIGHT=2.30;
+    const photoStore = new Map();
+    const frameStore = new Map();
+    let frameMaterials=null,nextFrameId=35;
+    const undoStack = [];
+    const favoriteCooldown = new Map();
+    const frameMeshes = new Map();
+    const frameTextureCache = new Map();
+    const placeholderTextures = new Map();
+    const playerAvatars = new Map();
+    const avatarModelSpecs={him:{url:'./models/ME.glb',height:1.86},her:{url:'./models/GF.glb',height:1.63}};
+    const avatarModelLoader=new GLTFLoader(),avatarModelPromises=new Map();
+    const roomMaterials = [];
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const frameRefreshPosition = new THREE.Vector3(999,999,999);
+    const keys = new Set();
+    const clock = new THREE.Clock();
+    let scene, camera, renderer, localPlayer, remoteId = null, socket = null, role = 'him', name = 'Nithish';
+    let canEdit=false,isMuseumOwner=false; const localVelocity=new THREE.Vector2();
+    let cameraThirdPerson = true, previewMode = false, arrangeMode = false, movingFrame = null, currentRoom = -1, frameBeingEdited = null, selectedRole = 'him';
+    let draftPanX = 0, draftPanY = 0, previewDrag = null;
+    let cameraYaw = Math.PI, cameraPitch = .12, pointerDown = null, lookTouchId = null, joyTouchId = null, joyVector = {x:0,y:0};
+    let nearbyBench = false, sittingBench = null, sitting = false, currentEmote = '', emoteUntil = 0, proposalUntil = 0, questionOpen = false, noCount = 0;
+    const HUG_RANGE=2.7,HUG_SPACING=.35,HUG_DURATION=4300,HUG_REQUEST_TIMEOUT=8000;
+    let hugRequestState='idle',hugRequestUntil=0,hugRequestTimer=0;
+    let nearbyFinaleDoor=false,nearbyBirthdayGift=false,finaleDoorPosition=null,finaleGiftPosition=null,finaleGiftHit=null,finaleDoorLeaves=[],finaleDoorOpen=false,finaleDoorProgress=0,finaleDoorOpenedAt=0,finaleStage=null,finaleGiftWrap=null,finaleGiftOpened=false,finaleGiftOpenedAt=0,birthdayMessageAutoShownAt=0,finaleLights=[],finalePetals=[],finalePetalGeometry=null,finaleCelebrationShown=false,cinematicFocus=null,lastConnectionError='';
+    let lastStateSent = 0, skyTime = 0, cinematicUntil = 0, lastFrameRefresh = 0, savedState = { photos: [], frames: [], favorites: [], benchAccepted: false };
+    let qualityFrames=0,qualityTime=0,qualityRatio=0,lastSkyUpdate=-1;
+    const petalCount = matchMedia('(max-width: 700px)').matches ? 170 : 360;
+    const particles = [], benchPositions = [];
+    $('#birthdayMessageText').textContent='once again happy birthday chloooo😘, u will always stay in my heart . no matter what, i want us to stay happy always and end up toggether and namma sanda podalam adichukalam konjikalam , ana rendu perum epdiyachu thirumba senthudanum , and as always na una neraya hurt pani iruka , neraya azhuga vechi irukan , neraya sanda potu iruka , ana oru time kuda un vitu ponum nenachathu ila bhavya🥹. na nerya kova paduven , ithey mari sanda , argue lam panuva ena purinchuko seriyaaaa🥹 enaku un avolo pudikum bhavyaaa!! and once again happiesttt birthday to my sweettt hearttt ❤️';
+
+    function seededRandom(seed){let x=Math.sin(seed*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+    function toast(message){const stack=$('#toastStack');if(!stack)return;const node=document.createElement('div');node.className='toast';node.textContent=message;stack.append(node);setTimeout(()=>node.remove(),3400)}
+    function roomCenterZ(i){return 2-i*ROOM_LENGTH}
+    function makeMat(color,roughness=.86,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
+    function box(parent,w,h,d,mat,x,y,z,opts={}){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=opts.cast??true;m.receiveShadow=opts.receive??true;parent.add(m);return m}
+    function capsule(parent,r,l,mat,x,y,z){let geometry;if(THREE.CapsuleGeometry)geometry=new THREE.CapsuleGeometry(r,l,4,8);else geometry=new THREE.CylinderGeometry(r,r,l+2*r,8);const m=new THREE.Mesh(geometry,mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+    function makeTextTexture(text,size,color){
+      const c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=768;c.height=128;ctx.clearRect(0,0,c.width,c.height);ctx.font=`${size}px Georgia`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.shadowColor='#291c25';ctx.shadowBlur=8;ctx.fillText(text,c.width/2,c.height/2,730);
+      const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex;
+    }
+    function makeTextSprite(text,size=48,color='#f5e7d7'){const texture=makeTextTexture(text,size,color),mat=new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false});return new THREE.Sprite(mat)}
+    function makeCaptionTexture(text){
+      const c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=768;c.height=160;
+      ctx.font='bold 42px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff1e6';ctx.shadowColor='#291c25';ctx.shadowBlur=5;
+      const lines=[];let line='';for(const word of String(text).split(/\s+/)){const next=line?line+' '+word:word;if(line&&ctx.measureText(next).width>720){lines.push(line);line=word}else line=next}if(line)lines.push(line);
+      const shown=lines.slice(0,2);if(lines.length>2)shown[1]=shown[1].replace(/\s+\S*$/,'')+'…';
+      shown.forEach((l,i)=>ctx.fillText(l,384,80+(i-(shown.length-1)/2)*58,720));
+      const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex;
+    }
+    function makeWallText(text,size,color,width,height){const texture=makeTextTexture(text,size,color),mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,height),new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide,depthWrite:false}));return mesh}
+    function makeArtTexture(seed, favorite=false){
+      const c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=512;c.height=360;ctx.scale(2,2);
+      const hue=seededRandom(seed)*360;const g=ctx.createLinearGradient(0,0,256,180);g.addColorStop(0,`hsl(${hue},36%,72%)`);g.addColorStop(1,`hsl(${(hue+55)%360},43%,38%)`);ctx.fillStyle=g;ctx.fillRect(0,0,256,180);
+      ctx.fillStyle='rgba(255,240,221,.38)';ctx.beginPath();ctx.arc(195,46,29,0,Math.PI*2);ctx.fill();
+      for(let n=0;n<4;n++){ctx.fillStyle=`hsla(${(hue+n*28)%360},34%,${27+n*5}%,.68)`;ctx.beginPath();ctx.ellipse(40+n*56,149-seededRandom(seed+n)*46,50,25,0,Math.PI,Math.PI*2);ctx.fill()}
+      const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+    }
+    function addWall(parent,x,y,z,w,h,d,mat){return box(parent,w,h,d,mat,x,y,z,{cast:false,receive:true})}
+
+    function buildChandelier(parent,z){
+      const fixture=new THREE.Group();fixture.position.set(0,5.55,z);parent.add(fixture);
+      const brass=makeMat('#d6b36f',.38,.68),crystal=new THREE.MeshPhysicalMaterial({color:'#fff1d2',roughness:.16,metalness:.08,transparent:true,opacity:.78});
+      const canopy=new THREE.Mesh(new THREE.CylinderGeometry(.22,.15,.09,12),brass);canopy.position.y=.36;fixture.add(canopy);
+      const stem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.065,.48,8),brass);stem.position.y=.08;fixture.add(stem);
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.035,6,24),brass);ring.rotation.x=Math.PI/2;ring.position.y=-.19;fixture.add(ring);
+      const bead=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),brass);bead.position.y=-.2;fixture.add(bead);
+      for(let i=0;i<6;i++){
+        const angle=i*Math.PI/3,x=Math.cos(angle)*.58,zOffset=Math.sin(angle)*.58;
+        const rod=new THREE.Mesh(new THREE.CylinderGeometry(.024,.024,.57,6),brass);
+        rod.position.set(x/2,-.25,zOffset/2);rod.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(x,-.1,zOffset).normalize());fixture.add(rod);
+        const socket=new THREE.Mesh(new THREE.SphereGeometry(.095,10,8),brass);socket.position.set(x,-.48,zOffset);fixture.add(socket);
+        const bulb=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),new THREE.MeshBasicMaterial({color:'#ffe5ae'}));bulb.position.set(x,-.58,zOffset);fixture.add(bulb);
+        const drop=new THREE.Mesh(new THREE.OctahedronGeometry(.12,0),crystal);drop.position.set(x,-.78,zOffset);drop.scale.y=1.5;fixture.add(drop);
+      }
+      const warm=new THREE.PointLight('#ffdca8',.52,10,2);warm.position.set(0,-.52,0);fixture.add(warm);
+      fixture.traverse(node=>{if(node.isMesh){node.castShadow=false;node.receiveShadow=false}});
+    }
+
+    function buildRomanticDetails(parent,z){
+      const trim=makeMat('#d2b783',.5,.28),ivory=makeMat('#fff8ee',.82),sage=makeMat('#81927a',.8);
+      for(const side of [-1,1]){
+        for(const y of [.48,4.24])box(parent,.08,.065,19.1,trim,side*8.73,y,z,{cast:false,receive:false});
+        for(const offset of [-9.35,9.35]){
+          box(parent,.075,3.55,.075,trim,side*8.72,2.38,z+offset,{cast:false,receive:false});
+          box(parent,.12,.08,.12,ivory,side*8.72,.52,z+offset,{cast:false,receive:false});
+          box(parent,.12,.08,.12,ivory,side*8.72,4.22,z+offset,{cast:false,receive:false});
+        }
+        for(const offset of [-7.65,7.65]){
+          const sconce=new THREE.Group();sconce.position.set(side*8.68,4.02,z+offset);parent.add(sconce);
+          const plate=new THREE.Mesh(new THREE.BoxGeometry(.09,.32,.2),trim);plate.position.x=side*.035;sconce.add(plate);
+          const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.23,7),trim);stem.position.set(-side*.08,-.09,0);sconce.add(stem);
+          const shade=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),new THREE.MeshBasicMaterial({color:'#ffe4b2'}));shade.scale.set(.78,1.15,.78);shade.position.set(-side*.13,-.19,0);sconce.add(shade);
+          const glow=new THREE.PointLight('#ffdfb0',.32,4,2);glow.position.set(-side*.3,-.17,0);sconce.add(glow);
+          const leafGeometry=new THREE.SphereGeometry(1,8,7);
+          for(const [x,y,rotation] of [[-.22,.2,-.65],[.22,.2,.65],[0,.36,0]]){
+            const leaf=new THREE.Mesh(leafGeometry,sage);leaf.scale.set(.06,.17,.035);leaf.position.set(x,y,.035);leaf.rotation.z=rotation;sconce.add(leaf);
+          }
+          sconce.traverse(node=>{if(node.isMesh){node.castShadow=false;node.receiveShadow=false}});
+        }
+      }
+      buildChandelier(parent,z);
+    }
+
+    function decorateEntrance(parent,z,trim,sage,room){
+      // Shallow, instanced plaster and bronze reliefs. Each gallery has its own motif.
+      const stoneColors=['#e4d7c4','#e4d4ce','#d8dcd4','#e2d8c8','#dfcbd0'];
+      const stone=makeMat(stoneColors[room],.88),bronze=trim;
+      const ivory=makeMat('#f3e6cf',.8),leaf=makeMat('#9ca58b',.85),rose=makeMat('#c69c9d',.8);
+      const batches={stone:[],gold:[],ivory:[],leaf:[],rose:[]},ovals={leaf:[],rose:[],gold:[],ivory:[],pinkRose:[],roseLight:[]};
+      const dummy=new THREE.Object3D();
+      function put(list,x,y,zz,w,h,d,angle=0){
+        dummy.position.set(x,y,zz);dummy.scale.set(w,h,d);dummy.rotation.set(0,0,angle);
+        dummy.updateMatrix();list.push(dummy.matrix.clone());
+      }
+      for(const face of [-1,1])for(const side of [-1,1]){
+        const cx=side*6.05,base=z+face*.19,front=z+face*.245;
+        const rect=(batch,x,y,w,h,angle=0,depth=.035)=>put(batches[batch],cx+x,y,front,w,h,depth,angle);
+        const oval=(batch,x,y,w,h,angle=0,layer=0)=>put(ovals[batch],cx+x,y,front+face*(.025+layer*.012),w,h,.027,angle);
+        const line=(batch,x1,y1,x2,y2,th=.045)=>{
+          const dx=x2-x1,dy=y2-y1;
+          rect(batch,(x1+x2)/2,(y1+y2)/2,Math.hypot(dx,dy)+th,th,Math.atan2(dy,dx));
+        };
+        const arch=(batch,rx,ry,spring,th)=>{
+          for(let j=0;j<18;j++){
+            const t=j*Math.PI/18,u=(j+1)*Math.PI/18;
+            line(batch,rx*Math.cos(t),spring+ry*Math.sin(t),rx*Math.cos(u),spring+ry*Math.sin(u),th);
+          }
+        };
+        put(batches.stone,cx,2.65,base,3.48,4.22,.04);
+        for(const x of [-1.66,1.66])rect('gold',x,2.65,.035,4.08);
+        for(const y of [.62,4.68])rect('gold',0,y,3.33,.045);
+        if(room===0){
+          // Fluted classical pilasters, a pediment and a Greek-key frieze.
+          for(const x of [-1.22,1.22]){
+            rect('ivory',x,2.56,.43,2.62);
+            for(let k=-2;k<=2;k++)rect('gold',x+k*.067,2.56,.022,2.36);
+            for(const y of [1.17,1.31,3.86,4.00])rect('gold',x,y,.57,.09);
+          }
+          line('gold',-1.48,4.06,0,4.53,.065);line('gold',0,4.53,1.48,4.06,.065);
+          rect('gold',0,4.05,2.98,.08);
+          for(let k=0;k<5;k++){
+            const x=-1.38+k*.56;
+            line('gold',x,.78,x+.42,.78,.035);line('gold',x+.42,.78,x+.42,1.03,.035);
+            line('gold',x+.42,1.03,x+.12,1.03,.035);line('gold',x+.12,1.03,x+.12,.89,.035);
+          }
+          oval('rose',0,2.65,.29,.42);oval('ivory',0,2.65,.15,.25);
+        }else if(room===1){
+          // A layered pink rose, with curled petals and a slender stem in an arched niche.
+          for(const x of [-1.25,1.25])line('gold',x,1.08,x,3.08,.065);
+          arch('gold',1.25,1.36,3.08,.065);arch('ivory',1.10,1.18,3.08,.05);
+          line('leaf',-.08,1.24,.02,2.68,.07);
+          oval('leaf',-.33,1.70,.16,.43,.85);oval('leaf',.35,1.94,.16,.43,-.85);
+          oval('leaf',0,2.50,.31,.12);
+          // Outer petals cup the bloom; smaller overlapping petals form its spiral.
+          for(const [x,y,w,h,angle] of [
+            [-.46,2.91,.23,.43,.55],[.46,2.91,.23,.43,-.55],
+            [-.27,3.20,.24,.40,.32],[.27,3.20,.24,.40,-.32],
+            [0,3.39,.25,.29,0],[0,2.78,.41,.22,0]
+          ])oval('pinkRose',x,y,w,h,angle);
+          for(const [x,y,w,h,angle] of [
+            [-.20,3.12,.16,.25,.5],[.20,3.12,.16,.25,-.5],
+            [0,3.27,.18,.17,.1],[0,3.02,.22,.13,-.1]
+          ])oval('roseLight',x,y,w,h,angle,1);
+          oval('pinkRose',0,3.17,.10,.12,-.5,2);
+          oval('roseLight',-.035,3.20,.055,.075,.55,3);
+          rect('gold',0,1.04,2.55,.075);
+        }else if(room===2){
+          // A compass rose above layered sea waves.
+          oval('gold',0,3.15,.17,.17);
+          for(let k=0;k<16;k++){
+            const t=k*Math.PI/8,outer=k%2===0?1.05:.72;
+            line('gold',Math.sin(t)*.23,3.15+Math.cos(t)*.23,Math.sin(t)*outer,3.15+Math.cos(t)*outer,k%4===0?.075:.04);
+          }
+          for(let row=0;row<3;row++){
+            let px=-1.38,py=1.12+row*.30;
+            for(let k=1;k<=18;k++){
+              const x=-1.38+k*2.76/18,y=1.12+row*.30+Math.sin(k*Math.PI/4+row)*.085;
+              line(row===1?'ivory':'gold',px,py,x,y,.045);px=x;py=y;
+            }
+          }
+        }else if(room===3){
+          // Interlaced garden vines with paired leaves and small blossoms.
+          for(const sign of [-1,1]){
+            let px=0,py=1.02;
+            for(let k=1;k<=20;k++){
+              const y=1.02+k*3.27/20,x=sign*(.62+.38*Math.sin(k*.47));
+              line('gold',px,py,x,y,.045);px=x;py=y;
+              if(k%3===0)oval('leaf',x+sign*(k%2?.16:-.16),y,.105,.25,sign*(k%2?-.8:.8));
+              if(k%6===0)oval('rose',x,y,.14,.14);
+            }
+          }
+          oval('ivory',0,2.70,.17,.24);
+        }else{
+          // A fan of gilded rays rising over a rose-coloured medallion.
+          arch('gold',1.34,1.38,2.88,.07);
+          for(let k=0;k<=12;k++){
+            const t=k*Math.PI/12;
+            line('gold',Math.cos(t)*.28,2.88+Math.sin(t)*.28,Math.cos(t)*1.20,2.88+Math.sin(t)*1.22,.045);
+          }
+          oval('rose',0,2.88,.28,.28);oval('ivory',0,2.88,.14,.14);
+          for(const sign of [-1,1]){
+            line('gold',0,1.20,sign*1.25,2.40,.07);
+            for(let k=0;k<3;k++)line('gold',sign*(.30+k*.25),1.50+k*.24,sign*(.85+k*.22),1.50+k*.24,.045);
+          }
+        }
+      }
+      function instances(geometry,material,matrices){
+        if(!matrices.length)return;
+        const mesh=new THREE.InstancedMesh(geometry,material,matrices.length);
+        matrices.forEach((matrix,i)=>mesh.setMatrixAt(i,matrix));parent.add(mesh);
+      }
+      const materials={stone,gold:bronze,ivory,leaf,rose,pinkRose:makeMat('#cc5680',.72),roseLight:makeMat('#ee94ad',.72)};
+      for(const [key,matrices] of Object.entries(batches))instances(new THREE.BoxGeometry(1,1,1),materials[key],matrices);
+      for(const [key,matrices] of Object.entries(ovals))instances(new THREE.SphereGeometry(1,8,6),materials[key],matrices);
+    }
+    function buildArchitecture(){
+  const wall=makeMat('#f4e9db'),trim=makeMat('#c6a067',.55,.2),wood=makeMat('#b88b66',.72),dark=makeMat('#49343d'),accent=makeMat('#293d42'),sage=makeMat('#708a71');
+  for(let r=0;r<5;r++){
+    const z=roomCenterZ(r),group=new THREE.Group();scene.add(group);
+    box(group,ROOM_WIDTH,.3,ROOM_LENGTH,wood,0,-.17,z,{cast:false});
+    box(group,ROOM_WIDTH,.18,ROOM_LENGTH,wall,0,ROOM_HEIGHT,z,{cast:false});
+    // Recessed-looking ceiling borders and warm brass ribs.
+    for(const side of [-1,1]){
+      box(group,.12,.08,ROOM_LENGTH-.5,trim,side*7.95,ROOM_HEIGHT-.13,z,{cast:false});
+      box(group,.28,.10,ROOM_LENGTH-.5,wall,side*8.20,ROOM_HEIGHT-.12,z,{cast:false});
+    }
+    for(const offset of [-7,0,7]){
+      box(group,15.9,.055,.075,trim,0,ROOM_HEIGHT-.12,z+offset,{cast:false});
+    }
+    buildRomanticDetails(group,z);
+    decorateEntrance(group,z+ROOM_LENGTH/2,trim,sage,r);
+    for(const side of [-1,1]){
+      // A continuous exhibition wall below a high ribbon of glass.
+      const x=side*ROOM_WIDTH/2, ribbon=15.8, bottom=4.65, top=5.6;
+      addWall(group,x,bottom/2,z,.34,bottom,ROOM_LENGTH,wall);
+      addWall(group,x,(top+ROOM_HEIGHT)/2,z,.34,ROOM_HEIGHT-top,ROOM_LENGTH,wall);
+      for(const end of [-1,1]){
+        const length=(ROOM_LENGTH-ribbon)/2;
+        addWall(group,x,(bottom+top)/2,z+end*(ribbon/2+length/2),.34,top-bottom,length,wall);
+      }
+      if(side===-1)box(group,.035,3.85,19,accent,side*8.80,2.18,z,{cast:false});
+      box(group,.12,.18,ROOM_LENGTH,trim,side*8.76,.14,z,{cast:false});
+      const skyCanvas=document.createElement('canvas'),ctx=skyCanvas.getContext('2d');skyCanvas.width=512;skyCanvas.height=80;
+      const grad=ctx.createLinearGradient(0,0,0,80);grad.addColorStop(0,'#747c9d');grad.addColorStop(.65,'#e9b3a1');grad.addColorStop(1,'#f4d5ad');ctx.fillStyle=grad;ctx.fillRect(0,0,512,80);
+      const tex=new THREE.CanvasTexture(skyCanvas);tex.colorSpace=THREE.SRGBColorSpace;
+      const rotation=side===-1?Math.PI/2:-Math.PI/2;
+      const sky=new THREE.Mesh(new THREE.PlaneGeometry(ribbon,.95),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
+      sky.rotation.y=rotation;sky.position.set(side*9.19,5.125,z);sky.userData.sky=true;group.add(sky);
+      const glass=new THREE.Mesh(new THREE.PlaneGeometry(ribbon,.95),new THREE.MeshPhysicalMaterial({color:'#dfedf4',transparent:true,opacity:.25,roughness:.12,side:THREE.DoubleSide,depthWrite:false}));
+      glass.rotation.y=rotation;glass.position.set(side*8.82,5.125,z);group.add(glass);
+      for(const y of [bottom,top])box(group,.12,.09,ribbon+.12,trim,side*8.76,y,z,{cast:false});
+      for(let k=0;k<=4;k++)box(group,.12,.95,.075,trim,side*8.76,5.125,z-ribbon/2+k*ribbon/4,{cast:false});
+    }
+    const endWall=(zz,open)=>{
+      if(!open){
+        const sideWidth=(ROOM_WIDTH-PASSAGE_WIDTH)/2;
+        for(const side of [-1,1])addWall(group,side*(PASSAGE_WIDTH/2+sideWidth/2),ROOM_HEIGHT/2,zz,sideWidth,ROOM_HEIGHT,.34,wall);
+        addWall(group,0,(ROOM_HEIGHT+PASSAGE_HEIGHT)/2,zz,PASSAGE_WIDTH,ROOM_HEIGHT-PASSAGE_HEIGHT,.34,wall);
+        box(group,PASSAGE_WIDTH+.1,.16,.42,trim,0,PASSAGE_HEIGHT,zz,{cast:false});
+        buildFinaleDoor(group,zz,trim);
+        return;
+      }
+      const sideWidth=(ROOM_WIDTH-PASSAGE_WIDTH)/2;
+      for(const side of [-1,1])addWall(group,side*(PASSAGE_WIDTH/2+sideWidth/2),ROOM_HEIGHT/2,zz,sideWidth,ROOM_HEIGHT,.34,wall);
+      addWall(group,0,(ROOM_HEIGHT+PASSAGE_HEIGHT)/2,zz,PASSAGE_WIDTH,ROOM_HEIGHT-PASSAGE_HEIGHT,.34,wall);
+      box(group,PASSAGE_WIDTH+.1,.16,.42,trim,0,PASSAGE_HEIGHT,zz,{cast:false});
+    };
+    if(r===0)endWall(z+ROOM_LENGTH/2,true);
+    if(r===4){
+      buildFinaleDoor(group,z+ROOM_LENGTH/2,trim);
+      addWall(group,0,ROOM_HEIGHT/2,z-ROOM_LENGTH/2,ROOM_WIDTH,ROOM_HEIGHT,.34,wall);
+    }else endWall(z-ROOM_LENGTH/2,true);
+    const rug=new THREE.Mesh(new THREE.PlaneGeometry(5.8,ROOM_LENGTH-2),makeMat(r===4?'#a16c7c':'#b49a86'));
+    rug.rotation.x=-Math.PI/2;rug.position.set(0,.012,z);rug.receiveShadow=true;group.add(rug);
+    const plaque=box(group,4.9,.52,.16,dark,0,5.55,z+ROOM_LENGTH/2+.25);
+    const title=makeWallText(r===0?museumTitle.toUpperCase():roomNames[r].toUpperCase(),82,'#f4dfb4',4.6,.48);
+    title.material.side=THREE.FrontSide;title.rotation.y=0;
+    title.position.set(0,5.55,z+ROOM_LENGTH/2+.35);group.add(title);roomPlaques[r]=title;
+    for(const side of [-1,1]){
+      const pot=new THREE.Mesh(new THREE.CylinderGeometry(.34,.45,.6,12),makeMat('#a78070'));pot.position.set(side*6.7,.3,z-8.2);group.add(pot);
+      for(let k=0;k<6;k++){const a=k*Math.PI/3;const leaf=new THREE.Mesh(new THREE.SphereGeometry(1,8,8),sage);leaf.scale.set(.13,.48,.13);leaf.position.set(side*6.7+Math.cos(a)*.23,.96,z-8.2+Math.sin(a)*.23);leaf.rotation.z=Math.cos(a)*.4;group.add(leaf)}
+    }
+    if(r===4){
+      makeBench(group,0,z-1.2,dark,trim,r,0);
+      finaleStage=new THREE.Group();finaleStage.visible=true;group.add(finaleStage);
+      buildBirthdayBoard(finaleStage,z-ROOM_LENGTH/2+.32,trim);
+      buildFinaleDecor(finaleStage,z-ROOM_LENGTH/2+1.1);
+    }
+    else {for(const side of [-1,1])makeBench(group,side*5.05,z,dark,trim,r,side*Math.PI/2)}
+    roomMaterials.push({group,z});
+  }
+}
+
+    function buildBirthdayBoard(parent,z,trim){
+      finaleGiftPosition=new THREE.Vector3(0,0,z+.35);
+      const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=512;
+      const ctx=canvas.getContext('2d'),gradient=ctx.createLinearGradient(0,0,1024,512);
+      function draw(){
+      gradient.addColorStop(0,'#593e53');gradient.addColorStop(.5,'#9b6175');gradient.addColorStop(1,'#493747');ctx.fillStyle=gradient;ctx.fillRect(0,0,1024,512);
+      ctx.strokeStyle='#e6c58d';ctx.lineWidth=3;ctx.strokeRect(22,22,980,468);ctx.strokeRect(34,34,956,444);
+      for(let i=0;i<65;i++){const x=45+seededRandom(i+30)*934,y=45+seededRandom(i+90)*422;ctx.fillStyle='rgba(255,224,165,.48)';ctx.beginPath();ctx.arc(x,y,1+seededRandom(i)*2,0,Math.PI*2);ctx.fill()}
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffe3ba';ctx.font='italic 38px Georgia';ctx.fillText('A celebration of you',512,104);
+      ctx.fillStyle='#fff0d9';ctx.font='bold 72px Georgia';ctx.fillText('Happy Birthday, '+coupleNames[1]+' ❤️',512,245,890);
+      ctx.font='italic 34px Georgia';ctx.fillText(coupleNames[0]+' ♥ '+coupleNames[1],512,388,890);
+      }
+      draw();
+      const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+      redrawBirthdayBoard=()=>{draw();texture.needsUpdate=true};
+      box(parent,5.9,3.05,.18,trim,0,2.85,z,{cast:false});
+      const board=new THREE.Mesh(new THREE.PlaneGeometry(5.65,2.80),new THREE.MeshBasicMaterial({map:texture}));
+      board.position.set(0,2.85,z+.10);parent.add(board);finaleGiftHit=board;
+      const wrapping=new THREE.Group();wrapping.position.set(0,2.85,z+.27);parent.add(wrapping);
+      const blush=makeMat('#d78b9d',.54,.08),gold=makeMat('#edcf87',.34,.66);
+      // Fold the wrapping away from the center in two hinged panels.
+      for(const side of [-1,1]){
+        const panel=new THREE.Group();panel.position.x=side*2.86;panel.userData.side=side;wrapping.add(panel);
+        const cx=-side*1.43;
+        box(panel,2.86,2.9,.12,blush,cx,0,0,{cast:false,receive:false});
+        box(panel,2.86,.28,.035,gold,cx,.02,.079,{cast:false,receive:false});
+        box(panel,.17,2.94,.04,gold,-side*2.77,0,.08,{cast:false,receive:false});
+        box(panel,.075,2.82,.018,makeMat('#bd758c',.72),-side*.08,0,.065,{cast:false,receive:false});
+        const loop=new THREE.Mesh(new THREE.TorusGeometry(.22,.055,8,20),gold);
+        loop.position.set(-side*2.64,.18,.17);loop.rotation.z=side*.38;panel.add(loop);
+        const tail=new THREE.Mesh(new THREE.ConeGeometry(.10,.43,6),gold);
+        tail.position.set(-side*2.67,-.19,.13);tail.rotation.z=side*.22;panel.add(tail);
+      }
+      finaleGiftWrap=wrapping;
+      const ribbon=makeMat('#d8b579',.45,.35),colors=['#d991a6','#e7b78f','#b4a0cb'];
+      for(const side of [-1,1])for(let i=0;i<3;i++){
+        const x=side*(3.45+i*.36),y=2.3+i*.48;
+        const balloon=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),makeMat(colors[i],.42));
+        balloon.scale.set(.29,.39,.29);balloon.position.set(x,y,z+.18);parent.add(balloon);
+        const string=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,y-.38,z+.18),new THREE.Vector3(side*3.8,.65,z+.18)]),new THREE.LineBasicMaterial({color:'#d3b78d'}));parent.add(string);
+      }
+      const lamp=new THREE.PointLight('#ffd4a2',0,12,2);lamp.position.set(0,4.2,z+1.8);parent.add(lamp);finaleLights.push({light:lamp,intensity:7});
+    }
+
+    function buildFinaleDoor(parent,z,trim=makeMat('#c9ad82',.55,.2)){
+      finaleDoorPosition=new THREE.Vector3(0,0,z);
+      const width=PASSAGE_WIDTH,height=PASSAGE_HEIGHT,depth=.16,door=makeMat('#533c4a',.48,.12),inset=makeMat('#72505e',.52,.08),brass=makeMat('#e4c487',.35,.62);
+      for(const side of [-1,1])box(parent,.2,height+.16,.32,trim,side*(width/2+.1),height/2,z+.12,{cast:false});
+      box(parent,width+.36,.2,.32,trim,0,height+.06,z+.12,{cast:false});
+      for(const side of [-1,1]){
+        const pivot=new THREE.Group();pivot.position.set(side*width/2,0,z+.16);parent.add(pivot);
+        const centerX=-side*width/4,leafWidth=width/2-.04;
+        box(pivot,leafWidth,height-.05,depth,door,centerX,height/2,0);
+        for(const y of [.86,2.48]){
+          box(pivot,leafWidth-.48,1.02,.035,inset,centerX,y,.1,{cast:false});
+          box(pivot,leafWidth-.62,.035,.04,brass,centerX,y+.49,.125,{cast:false});
+          box(pivot,leafWidth-.62,.035,.04,brass,centerX,y-.49,.125,{cast:false});
+        }
+        const handle=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),brass);
+        handle.position.set(-side*(leafWidth-.2),1.64,.18);pivot.add(handle);
+        finaleDoorLeaves.push({pivot,side});
+      }
+    }
+    function buildFinaleDecor(parent,doorZ){
+      const floor=new THREE.Mesh(new THREE.PlaneGeometry(9,7),makeMat('#936173',.78));
+      floor.rotation.x=-Math.PI/2;floor.position.set(0,.025,doorZ-3.4);floor.receiveShadow=true;parent.add(floor);
+      for(const side of [-1,1]){
+        const base=new THREE.Mesh(new THREE.CylinderGeometry(.2,.25,.18,12),makeMat('#c59c68',.42,.4));
+        base.position.set(side*2.45,.12,doorZ-.85);parent.add(base);
+        const cannon=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,.58,12),makeMat('#d7b26f',.4,.42));
+        cannon.position.set(side*2.45,.42,doorZ-.85);cannon.rotation.z=-side*.22;parent.add(cannon);
+        const light=new THREE.PointLight('#ffd38b',0,10,2);light.position.set(side*2.5,2.7,doorZ-2.7);parent.add(light);finaleLights.push({light,intensity:4});
+      }
+    }
+
+    function makeBench(parent,x,z,wood,trim,room,yaw=0){
+      const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=yaw;parent.add(g);benchPositions.push({x,z,room,yaw});
+      box(g,2.55,.10,.62,wood,0,.46,0);
+      box(g,2.55,.49,.10,wood,0,.81,-.265);
+      for(const side of [-1,1]){
+        box(g,.15,.41,.48,trim,side*1.03,.205,0);
+        box(g,.11,.24,.11,trim,side*1.16,.62,.14);
+        box(g,.16,.075,.53,wood,side*1.16,.76,-.01);
+      }
+      for(let j=0;j<3;j++)box(g,2.36,.035,.035,trim,0,.65+j*.15,-.20,{cast:false});
+      return g;
+    }
+
+    function layoutRoom(room){
+  for(const side of [-1,1]){
+    const frames=[...frameStore.values()].filter(f=>f.room===room&&f.side===side&&f.active).sort((a,b)=>(a.order??a.slot)-(b.order??b.slot));
+    frames.forEach((f,i)=>{
+      const offset=frames.length===1?0:7.2-i*14.4/(frames.length-1);
+      f.positionZ=roomCenterZ(room)+offset;
+      const view=frameMeshes.get(f.id);if(view)view.root.position.z=f.positionZ;
+      resizeFrame(f.id,frameAspect(f));
+    });
+  }
+}
+function buildFrames(){
+  frameMaterials={rimMat:makeMat('#bd9c6c',.4,.47),mat:makeMat('#f1e8da'),artMat:makeMat('#ffffff')};
+  for(let room=0;room<5;room++)for(let slot=0;slot<7;slot++){
+    const side=slot<4?-1:1;
+    createFrame(room,slot,side,slot!==3,room*7+slot);
+  }
+  for(let room=0;room<5;room++)layoutRoom(room);
+}
+function createFrame(room,slot,side,active,idNumber){
+  const {rimMat,mat,artMat}=frameMaterials,id=`frame-${idNumber}`,w=MAX_FRAME_WIDTH,h=MAX_FRAME_WIDTH/DEFAULT_FRAME_ASPECT,root=new THREE.Group();
+  root.position.set(side*8.70,2.55,roomCenterZ(room));root.rotation.y=side===-1?Math.PI/2:-Math.PI/2;root.visible=active;root.userData.frameId=id;scene.add(root);
+  const border=box(root,w+.2,h+.2,.12,rimMat,0,0,0);
+  const backing=box(root,w,h,.09,mat,0,0,.09);
+  const art=new THREE.Mesh(new THREE.PlaneGeometry(w-.12,h-.12),artMat.clone());art.position.z=.142;root.add(art);
+  const tag=makeWallText('',60,side===-1?'#fff1e6':'#544340',2.5,.42);tag.visible=false;tag.position.set(0,-h/2-.30,.16);root.add(tag);
+  const target=new THREE.Mesh(new THREE.BoxGeometry(w+.3,h+1,.3),new THREE.MeshBasicMaterial({visible:false}));target.position.set(0,-.15,.13);target.userData.frameId=id;root.add(target);
+  const glow=new THREE.SpotLight('#ffe1b0',12,6,Math.PI/5,.65,1.5);glow.position.set(0,1.25,.8);glow.target.position.set(0,0,.14);root.add(glow,glow.target);
+  const frame={id,room,slot,side,order:slot,active,positionZ:roomCenterZ(room),photoId:null,caption:'',favorite:false,zoom:1,panX:0,panY:0,aspect:DEFAULT_FRAME_ASPECT};
+  frameStore.set(id,frame);frameMeshes.set(id,{root,border,backing,art,tag,target,w,h,baseW:w,baseH:h,room,side,glow});nextFrameId=Math.max(nextFrameId,idNumber+1);
+  return frame;
+}
+function frameAspect(frame){
+  const photo=photoStore.get(frame?.photoId),photoAspect=photo?.width>0&&photo?.height>0?photo.width/photo.height:0;
+  const savedAspect=Number(frame?.aspect);
+  return Number.isFinite(photoAspect)&&photoAspect>0?photoAspect:Number.isFinite(savedAspect)&&savedAspect>0?savedAspect:DEFAULT_FRAME_ASPECT;
+}
+function resizeFrame(id,aspect){
+  const frame=frameStore.get(id),view=frameMeshes.get(id);if(!frame||!view)return;
+  const safeAspect=THREE.MathUtils.clamp(Number(aspect)||DEFAULT_FRAME_ASPECT,.25,4);
+  const width=Math.min(MAX_FRAME_WIDTH,MAX_FRAME_HEIGHT*safeAspect),height=width/safeAspect;
+  const sx=width/view.baseW,sy=height/view.baseH;
+  view.border.scale.set(sx,sy,1);view.backing.scale.set(sx,sy,1);
+  view.art.scale.set(sx,sy,1);view.target.scale.set(sx,(height+1)/(view.baseH+1),1);
+  view.tag.scale.x=sx;view.tag.position.y=-height/2-.30;
+  view.w=width;view.h=height;frame.aspect=safeAspect;
+}
+function setFrameVisibility(){
+  for(const [id,f] of frameStore){const view=frameMeshes.get(id);if(view){view.root.visible=Boolean(f.active);view.glow.visible=Boolean(f.active)&&f.room===Math.max(0,currentRoom);view.tag.material.color.set(view.side===1?'#66534d':'#ffffff');}}
+}
+
+    function createAvatar(playerName,playerRole,isLocal=false){
+  const root=new THREE.Group(),female=playerRole==='her',height=female?1.63:1.86;
+  root.scale.setScalar(height/2.4);
+  const skin=makeMat(female?'#dca58d':'#c9957c',.8),shirt=makeMat(female?'#a95357':'#315d72',.84);
+  const pants=makeMat('#293044'),hair=makeMat('#211f27',.72),shoe=makeMat('#46343b');
+  const sphere=new THREE.SphereGeometry(1,14,10);
+  const oval=(p,mat,x,y,z,a,b,c)=>{const m=new THREE.Mesh(sphere,mat);m.position.set(x,y,z);m.scale.set(a,b,c);m.castShadow=true;p.add(m);return m};
+  // Smooth cross sections give the body and clothes a continuous silhouette.
+  function loft(p,mat,rows){
+    const curve=(column)=>new THREE.CatmullRomCurve3(rows.map(r=>new THREE.Vector3(r[1],r[0],r[2])),false,'catmullrom',.35);
+    const profile=curve(),centers=new THREE.CatmullRomCurve3(rows.map((r,i)=>new THREE.Vector3(r[3]||0,r[0],r[4]||0)),false,'catmullrom',.35);
+    const pos=[],idx=[],n=(rows.length-1)*3,sides=18;
+    for(let i=0;i<=n;i++){const t=i/n,v=profile.getPoint(t),c=centers.getPoint(t);
+      for(let j=0;j<sides;j++){const a=j/sides*Math.PI*2;pos.push(c.x+Math.max(.001,v.x)*Math.cos(a),v.y,c.z+Math.max(.001,v.z)*Math.sin(a));}
+    }
+    for(let i=0;i<n;i++)for(let j=0;j<sides;j++){const a=i*sides+j,b=i*sides+(j+1)%sides;idx.push(a,a+sides,b,b,a+sides,b+sides)}
+    const g=new THREE.BufferGeometry();g.setIndex(idx);g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+    const m=new THREE.Mesh(g,mat);m.castShadow=true;p.add(m);return m;
+  }
+  const torso=new THREE.Group();torso.position.y=1.3;root.add(torso);
+  const widths=female?[.25,.29,.245,.22,.265,.29,.15]:[.25,.28,.27,.29,.34,.35,.15];
+  const ys=[-.37,-.29,-.13,.03,.19,.29,.38];
+  loft(torso,shirt,ys.map((y,i)=>[y,widths[i],widths[i]*(female?.66:.63)]));
+  loft(root,pants,[[.88,.20,.13],[.96,female?.285:.265,.18],[1.06,female?.26:.255,.17]]);
+  loft(root,skin,[[1.65,.105,.09],[1.78,.085,.08],[1.85,.10,.09]]);
+  loft(root,skin,[[1.79,.045,.06,0,.018],[1.83,.105,.12,0,.013],[1.92,.17,.155],[2.04,.19,.17],[2.16,.18,.16],[2.24,.12,.11],[2.27,.015,.02]]);
+  const eyeWhite=makeMat('#f1ded0'),iris=makeMat('#493139'),lip=makeMat('#99585b');
+  for(const s of [-1,1]){
+    oval(root,skin,s*.185,1.99,0,.032,.06,.035);
+    oval(root,lip,s*.196,1.99,.022,.012,.034,.008);
+    const eye=oval(root,eyeWhite,s*.073,2.025,.153,.039,.021,.016);eye.rotation.z=s*.08;
+    oval(root,iris,s*.073,2.025,.167,.019,.019,.01);
+    oval(root,new THREE.MeshBasicMaterial({color:'#fff3dc'}),s*.078,2.034,.176,.005,.005,.003);
+    const brow=oval(root,hair,s*.075,2.079,.159,.047,.008,.01);brow.rotation.z=-s*.12;
+  }
+  loft(root,skin,[[1.94,.018,.02,0,.19],[1.98,.027,.035,0,.208],[2.025,.018,.025,0,.184]]);
+  const mouth=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.044,1.921,.155),new THREE.Vector3(0,1.905,.17),new THREE.Vector3(.044,1.921,.155));
+  root.add(new THREE.Mesh(new THREE.TubeGeometry(mouth,10,.006,5,false),lip));
+  // Hairline is higher at the forehead and lower at the nape.
+  const hp=[],hi=[],rings=16,segments=40;
+  for(let i=0;i<=rings;i++)for(let j=0;j<segments;j++){
+    const a=j/segments*Math.PI*2,front=Math.sin(a),limit=1.92-.53*front+.06*Math.cos(a*3),t=i/rings*limit;
+    hp.push(.223*Math.sin(t)*Math.cos(a),2.055+.252*Math.cos(t),-.012+.218*Math.sin(t)*Math.sin(a));
+  }
+  for(let i=0;i<rings;i++)for(let j=0;j<segments;j++){const a=i*segments+j,b=i*segments+(j+1)%segments;hi.push(a,b,a+segments,b,b+segments,a+segments)}
+  const hg=new THREE.BufferGeometry();hg.setIndex(hi);hg.setAttribute('position',new THREE.Float32BufferAttribute(hp,3));hg.computeVertexNormals();
+  const hairShell=hair.clone();hairShell.side=THREE.DoubleSide;root.add(new THREE.Mesh(hg,hairShell));
+  // Fine swept strands catch the light across the crown.
+  const strandMat=hair.clone();strandMat.color.lerp(new THREE.Color(female?'#a05d46':'#544038'),.38);
+  for(let i=0;i<11;i++){
+    const a=-Math.PI*.10+i*Math.PI*.12,points=[];
+    for(let j=0;j<=8;j++){
+      const t=.14+j*.155,az=a+.34*Math.sin(t);
+      points.push(new THREE.Vector3(.225*Math.sin(t)*Math.cos(az),2.055+.254*Math.cos(t),-.012+.220*Math.sin(t)*Math.sin(az)));
+    }
+    root.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),10,.0035,4,false),strandMat));
+  }
+  if(female){
+    loft(root,hair,[[1.39,.07,.05,0,-.17],[1.49,.18,.075,0,-.19],[1.75,.21,.10,0,-.16],[2.02,.19,.12,0,-.12],[2.18,.14,.10,0,-.10]]);
+    for(const s of [-1,1])loft(root,hair,[[1.58,.012,.02,s*.19,-.06],[1.72,.045,.055,s*.20,-.045],[1.93,.048,.06,s*.18,-.04],[2.12,.05,.06,s*.16,-.045]]);
+  }
+  // Fine, tapered fringe strands give each haircut a softer hairline.
+  for(let i=0;i<5;i++){
+    const x=(i-2)*.065,part=female?.025:-.025;
+    const points=[
+      new THREE.Vector3(x-part,2.255,.035),
+      new THREE.Vector3(x-part*.4,2.225,.112),
+      new THREE.Vector3(x+part*.5,2.17,.166),
+      new THREE.Vector3(x+part,2.105,.174)
+    ];
+    root.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),12,.018,6,false),strandMat));
+  }
+  if(!female){
+    const sweptFringe=oval(root,hair,-.025,2.26,.125,.18,.065,.075);sweptFringe.rotation.z=-.1;
+    for(let i=0;i<4;i++){
+      const x=-.12+i*.07;
+      const points=[new THREE.Vector3(x,2.285,.13),new THREE.Vector3(x+.035,2.295,.18),new THREE.Vector3(x+.085,2.265,.19),new THREE.Vector3(x+.14,2.225,.15)];
+      root.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),10,.009,5,false),strandMat));
+    }
+  }
+  for(const s of [-1,1]){
+    const sideHair=oval(root,hair,s*.188,2.06,-.045,.055,.16,.14);sideHair.rotation.z=s*.12;
+  }
+  if(female){
+    for(let i=0;i<5;i++){
+      const x=(i-2)*.074;
+      const lock=oval(root,hair,x,1.78,-.19,.075,.38-Math.abs(x)*.22,.09);
+      lock.rotation.z=x*.3;
+    }
+    for(const s of [-1,1]){
+      const points=[new THREE.Vector3(s*.17,2.12,.105),new THREE.Vector3(s*.205,1.99,.12),new THREE.Vector3(s*.19,1.82,.095),new THREE.Vector3(s*.16,1.66,.025)];
+      root.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),14,.035,7,false),hair));
+    }
+  }
+  const armPivots=[],legPivots=[];
+  for(const side of [-1,1]){
+    const arm=new THREE.Group();arm.position.set(side*(female?.28:.33),1.62,0);root.add(arm);
+    loft(arm,shirt,[[-.39,.069,.07],[-.24,.081,.084],[-.07,.096,.10],[.015,.075,.078]]);
+    const elbow=new THREE.Group();elbow.position.y=-.38;arm.add(elbow);
+    loft(elbow,shirt,[[-.28,.052,.052],[-.13,.07,.072],[0,.07,.072]]);
+    oval(elbow,skin,0,-.32,.008,.057,.095,.043);
+    armPivots.push({node:arm,elbow,side});
+    const leg=new THREE.Group();leg.position.set(side*.125,.98,0);root.add(leg);
+    loft(leg,pants,[[-.49,.084,.09],[-.30,.105,.13],[-.08,female?.13:.12,.14],[.025,.105,.11]]);
+    const knee=new THREE.Group();knee.position.y=-.48;leg.add(knee);
+    loft(knee,pants,[[-.40,.06,.065],[-.22,.085,.10],[-.08,.085,.09],[.015,.082,.085]]);
+    oval(knee,shoe,0,-.43,.07,.082,.075,.18);
+    legPivots.push({node:leg,knee,side});
+  }
+  const label=makeTextSprite(playerName,52,female?'#ffd7e1':'#d5e6ff');label.position.set(0,height+.42,0);label.scale.set(1.3,.24,1);label.userData.avatarLabel=true;root.add(label);
+  const contact=new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:'#322a30',transparent:true,opacity:.19,depthWrite:false}));
+  contact.rotation.x=-Math.PI/2;contact.scale.set(.34,.25,1);contact.position.y=.018;contact.userData.avatarContact=true;root.add(contact);
+  root.userData={name:playerName,role:playerRole,height,isLocal,armPivots,legPivots,torso,emote:'',sit:false,gaitPhase:0,moveBlend:0,jumpHeight:0,jumpVelocity:0,proceduralNodes:root.children.filter(child=>child!==label&&child!==contact),nameLabel:label,contactShadow:contact,modelRoot:null,animationMixer:null,animationActions:new Map(),activeAnimation:null,bones:null,bindPose:null};
+  return root;
+}
+
+function getAvatarModel(role){
+  const spec=avatarModelSpecs[role];if(!spec)throw new Error(`Unknown avatar role: ${role}`);
+  if(!avatarModelPromises.has(role)){
+    const promise=avatarModelLoader.loadAsync(spec.url);
+    avatarModelPromises.set(role,promise);
+    promise.catch(()=>avatarModelPromises.delete(role));
+  }
+  return avatarModelPromises.get(role);
+}
+function disposeAvatarNodes(nodes){
+  for(const node of nodes)node.traverse(child=>{
+    child.geometry?.dispose();
+    const materials=Array.isArray(child.material)?child.material:child.material?[child.material]:[];
+    for(const material of materials){
+      for(const value of Object.values(material))if(value?.isTexture)value.dispose();
+      material.dispose();
+    }
+  });
+}
+function animationStateForClip(name){
+  const value=name.toLowerCase().replace(/[^a-z0-9]+/g,' ');
+  if(/\b(idle|stand|standing|rest|breath)\b/.test(value))return'idle';
+  if(/\b(walk|walking|locomotion)\b/.test(value))return'walk';
+  if(/\b(run|running|jog|jogging)\b/.test(value))return'run';
+  if(/\b(sit|sitting|seated)\b/.test(value))return'sit';
+  if(/\b(wave|waving)\b/.test(value))return'wave';
+  if(/\b(dance|dancing)\b/.test(value))return'dance';
+  if(/\b(laugh|laughing|giggle)\b/.test(value))return'laugh';
+  if(/\b(hug|hugging|embrace)\b/.test(value))return'hug';
+  if(/\b(hands|hand hold|hold hands|holding hands|handholding)\b/.test(value))return'hands';
+  if(/\b(love|heart)\b/.test(value))return'love';
+  if(/\b(propose|proposal|kneel|ring)\b/.test(value))return'propose';
+  if(/\b(happy|cheer|celebrate)\b/.test(value))return'happy';
+  if(/\b(jump|jumping)\b/.test(value))return'jump';
+  return null;
+}
+function normalizeAvatarModel(model,height){
+  // Measure the detached model, so its size never depends on a visitor's parent matrix.
+  model.updateMatrixWorld(true);
+  let bounds=new THREE.Box3().setFromObject(model),measured=bounds.max.y-bounds.min.y;
+  if(!Number.isFinite(measured)||measured<.1)throw new Error('Invalid avatar height.');
+  model.scale.multiplyScalar(height/measured);model.updateMatrixWorld(true);
+  bounds=new THREE.Box3().setFromObject(model);measured=bounds.max.y-bounds.min.y;
+  if(!Number.isFinite(measured)||measured<.1)throw new Error('Could not normalize avatar.');
+  model.scale.multiplyScalar(height/measured);model.updateMatrixWorld(true);
+  bounds=new THREE.Box3().setFromObject(model);
+  model.position.sub(new THREE.Vector3((bounds.min.x+bounds.max.x)/2,bounds.min.y,(bounds.min.z+bounds.max.z)/2));
+  model.updateMatrixWorld(true);
+}
+function attachAvatarModel(avatar){
+  const d=avatar.userData,spec=avatarModelSpecs[d.role];
+  if(!spec)return Promise.resolve(false);
+  return getAvatarModel(d.role).then(gltf=>{
+    if(avatar!==localPlayer&&![...playerAvatars.values()].includes(avatar))return false;
+    const model=cloneSkeleton(gltf.scene);normalizeAvatarModel(model,spec.height);
+    const removed=d.proceduralNodes||[];
+    for(const node of removed)avatar.remove(node);
+    disposeAvatarNodes(removed);
+    avatar.scale.setScalar(1);avatar.add(model);
+    d.proceduralNodes=[];d.modelRoot=model;d.height=spec.height;d.armPivots=[];d.legPivots=[];d.torso=null;
+    d.nameLabel.position.y=spec.height+.42;
+    const bones={};let skeletonJoints=0;
+    model.traverse(node=>{
+      if(node.isSkinnedMesh)skeletonJoints=Math.max(skeletonJoints,node.skeleton.bones.length);
+      if(node.isBone||/^mixamorig:?/i.test(node.name)){
+        const key=node.name.split(':').pop().replace(/^mixamorig:?/i,'').replace(/[^a-z]/gi,'').toLowerCase();
+        bones[key]=node;
+      }
+      if(node.isMesh){
+        node.castShadow=true;node.receiveShadow=true;
+        const materials=Array.isArray(node.material)?node.material:[node.material];
+        for(const material of materials){
+          if(!material?.transparent)continue;
+          material.transparent=false;material.opacity=1;material.depthWrite=true;
+          material.alphaTest=Math.max(material.alphaTest,.15);material.needsUpdate=true;
+        }
+      }
+    });
+    d.avatarRoot=avatar;d.bones=bones;d.handFrames=makeHandFrames(d);d.bindPose=new Map(Object.entries(bones).map(([key,bone])=>[key,{rotation:bone.quaternion.clone(),position:bone.position.clone()}]));
+    d.animationMixer=new THREE.AnimationMixer(model);d.animationActions=new Map();d.activeAnimation=null;
+    const clipReport=[];
+    for(const clip of gltf.animations){
+      const state=animationStateForClip(clip.name);
+      clipReport.push({name:clip.name,duration:Number(clip.duration.toFixed(3)),tracks:clip.tracks.length,state});
+      if(!state||clip.duration<.25)continue;
+      if(!d.animationActions.has(state)){
+        const action=d.animationMixer.clipAction(clip);action.setLoop(THREE.LoopRepeat,Infinity);
+        d.animationActions.set(state,action);
+      }
+    }
+    // The avatar may already have a scaled matrix from its procedural fallback.
+    // Refresh ancestors before measuring. Never resize from stale parent bounds.
+    avatar.updateWorldMatrix(true,true);
+    const finalBounds=new THREE.Box3().setFromObject(model);
+    console.info(`Loaded ${spec.url}`,{
+      targetHeight:spec.height,measuredHeight:Number((finalBounds.max.y-finalBounds.min.y).toFixed(3)),
+      skeletonJoints,skeletonBones:Object.keys(bones).length,clips:clipReport,compatibleStates:[...d.animationActions.keys()],
+      bounds:{min:finalBounds.min.toArray(),max:finalBounds.max.toArray()}
+    });
+    return true;
+  }).catch(error=>{
+    console.warn(`Could not load ${spec.url}; keeping the procedural avatar.`,error);
+    if(avatar===localPlayer)toast(location.protocol==='file:'
+      ?'Open this museum through a local web server to load the GLB character models.'
+      :'Character model could not load; using the built-in avatar.');
+    return false;
+  });
+}
+// Aim each joint using its actual world-space child direction.
+function resetRig(d){
+  for(const [key,base] of d.bindPose||[]){const bone=d.bones[key];if(bone){bone.quaternion.copy(base.rotation);bone.position.copy(base.position)}}
+}
+function avatarVector(d,x,y,z){
+  return new THREE.Vector3(x,y,z).applyQuaternion(d.avatarRoot.getWorldQuaternion(new THREE.Quaternion()));
+}
+function aimJoint(bone,child,target,weight=1){
+  if(!bone?.parent||!child||weight<=0)return;
+  const origin=bone.getWorldPosition(new THREE.Vector3()),end=child.getWorldPosition(new THREE.Vector3());
+  const from=end.sub(origin),to=target.clone().sub(origin);
+  if(from.lengthSq()<1e-9||to.lengthSq()<1e-9)return;
+  const delta=new THREE.Quaternion().setFromUnitVectors(from.normalize(),to.normalize());
+  const world=delta.multiply(bone.getWorldQuaternion(new THREE.Quaternion()));
+  const local=bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(world);
+  bone.quaternion.slerp(local,Math.min(1,weight));bone.updateWorldMatrix(false,false);
+}
+function aimDirection(d,key,childKey,dir,weight=1){
+  const bone=d.bones[key],child=d.bones[childKey];if(!bone||!child)return;
+  const origin=bone.getWorldPosition(new THREE.Vector3());
+  aimJoint(bone,child,origin.add(avatarVector(d,...dir)),weight);
+}
+function rotateRigAxis(d,key,axis,angle){
+  const bone=d.bones[key];if(!bone?.parent)return;
+  const delta=new THREE.Quaternion().setFromAxisAngle(avatarVector(d,...axis).normalize(),angle);
+  const world=delta.multiply(bone.getWorldQuaternion(new THREE.Quaternion()));
+  bone.quaternion.copy(bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(world));
+  bone.updateWorldMatrix(false,false);
+}
+// Two-link IK keeps knees and elbows on a stable, explicit bend plane.
+function solveLimb(upper,lower,end,target,pole,weight=1){
+  if(!upper||!lower||!end||weight<=0)return;
+  const a=upper.getWorldPosition(new THREE.Vector3()),b=lower.getWorldPosition(new THREE.Vector3()),c=end.getWorldPosition(new THREE.Vector3());
+  const l1=a.distanceTo(b),l2=b.distanceTo(c),dir=target.clone().sub(a);
+  if(l1<1e-5||l2<1e-5||dir.lengthSq()<1e-9)return;
+  const distance=THREE.MathUtils.clamp(dir.length(),Math.abs(l1-l2)+.001,l1+l2-.001);dir.normalize();
+  const sideways=pole.clone().sub(a);sideways.addScaledVector(dir,-sideways.dot(dir));
+  if(sideways.lengthSq()<1e-8){sideways.set(0,1,0);sideways.addScaledVector(dir,-sideways.dot(dir))}
+  sideways.normalize();
+  const elbow=a.clone().addScaledVector(dir,along(distance,l1,l2)).addScaledVector(sideways,Math.sqrt(Math.max(0,l1*l1-along(distance,l1,l2)**2)));
+  aimJoint(upper,lower,elbow,weight);aimJoint(lower,end,a.clone().addScaledVector(dir,distance),weight);
+}
+function along(d,a,b){return (a*a-b*b+d*d)/(2*d)}
+// The bind-pose finger and thumb directions define each palm in hand-local space.
+function makeHandFrames(d){
+  const frames={};
+  for(const side of ['left','right']){
+    const hand=d.bones[side+'hand'];if(!hand)continue;
+    const index=hand.children.find(n=>n.isBone&&/index1$/i.test(n.name));
+    const thumb=hand.children.find(n=>n.isBone&&/thumb1$/i.test(n.name));
+    if(!index||!thumb)continue;
+    const fingers=index.position.clone().normalize();
+    const palm=fingers.clone().cross(thumb.position).normalize();
+    if(palm.lengthSq()<.5)continue;
+    const worldPalm=palm.clone().applyQuaternion(hand.getWorldQuaternion(new THREE.Quaternion()));
+    if(worldPalm.dot(avatarVector(d,0,1,0))>0)palm.negate();
+    frames[side]={palm,fingers};
+  }
+  return frames;
+}
+function palmBasis(normal,fingers){
+  const y=normal.clone().normalize(),z=fingers.clone().addScaledVector(y,-fingers.dot(y));
+  if(z.lengthSq()<1e-8)return null;
+  z.normalize();const x=y.clone().cross(z).normalize();
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));
+}
+function orientPalm(d,side,normal,fingers,weight){
+  const hand=d.bones[side+'hand'],frame=d.handFrames?.[side];if(!hand?.parent||!frame)return;
+  const world=hand.getWorldQuaternion(new THREE.Quaternion());
+  const current=palmBasis(frame.palm.clone().applyQuaternion(world),frame.fingers.clone().applyQuaternion(world));
+  const target=palmBasis(normal,fingers);if(!current||!target)return;
+  const desired=target.multiply(current.invert()).multiply(world);
+  const local=hand.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(desired);
+  hand.quaternion.slerp(local,weight);hand.updateWorldMatrix(false,true);
+}
+function applyHugIK(d,weight){
+  const partner=d.hugPartner;if(!partner?.userData?.modelRoot)return;
+  const yaw=partner.rotation.y,forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+  const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+  const shoulders=['leftarm','rightarm'].map(k=>partner.userData.bones?.[k]).filter(Boolean);
+  const shoulderY=shoulders.length?shoulders.reduce((sum,b)=>sum+b.getWorldPosition(new THREE.Vector3()).y,0)/shoulders.length:partner.position.y+(partner.userData.height||1.7)*.63;
+  for(const [side,sign] of [['left',1],['right',-1]]){
+    const high=(d.role==='him'&&side==='left')||(d.role==='her'&&side==='right');
+    // Reach around the upper and middle back at different heights.
+    const target=partner.position.clone().addScaledVector(right,-sign*.20).addScaledVector(forward,-.08);
+    target.y=shoulderY-(high?.02:.22);
+    const arm=d.bones[side+'arm'];if(!arm)continue;
+    const pole=arm.getWorldPosition(new THREE.Vector3()).add(avatarVector(d,sign*.52,-.22,-.08));
+    solveLimb(d.bones[side+'arm'],d.bones[side+'forearm'],d.bones[side+'hand'],target,pole,weight);
+    const wrist=d.bones[side+'hand']?.getWorldPosition(new THREE.Vector3());
+    if(wrist){
+      const normal=partner.position.clone().sub(wrist);normal.y=0;
+      const fingers=right.clone().multiplyScalar(sign).add(new THREE.Vector3(0,-.22,0));
+      if(normal.lengthSq()>1e-6)orientPalm(d,side,normal.normalize(),fingers,weight);
+    }
+  }
+}
+function applyWaveIK(d,weight,t){
+  const arm=d.bones.rightarm,fore=d.bones.rightforearm,hand=d.bones.righthand;
+  if(!arm||!fore||!hand)return;
+  const shoulder=arm.getWorldPosition(new THREE.Vector3());
+  const wrist=shoulder.clone().add(avatarVector(d,-.13+Math.sin(t*7)*.045,.23,.13));
+  const pole=shoulder.clone().add(avatarVector(d,-.32,-.20,.06));
+  solveLimb(arm,fore,hand,wrist,pole,weight);
+  const index=hand.children.find(n=>/index1$/i.test(n.name))||d.bones.righthandindex;
+  const thumb=hand.children.find(n=>/thumb1$/i.test(n.name))||d.bones.righthandthumb;
+  if(!index||!thumb||!hand.parent)return;
+  const wristPos=hand.getWorldPosition(new THREE.Vector3());
+  const palm=index.getWorldPosition(new THREE.Vector3()).sub(wristPos).cross(thumb.getWorldPosition(new THREE.Vector3()).sub(wristPos));
+  if(palm.lengthSq()<1e-10)return;
+  palm.normalize();
+  const facing=avatarVector(d,0,0,1).normalize();
+  if(palm.dot(facing)<0)palm.negate();
+  const delta=new THREE.Quaternion().setFromUnitVectors(palm,facing);
+  const angle=2*Math.acos(THREE.MathUtils.clamp(delta.w,-1,1));
+  if(angle>1.05)delta.identity().slerp(new THREE.Quaternion().setFromUnitVectors(palm,facing),1.05/angle);
+  const world=delta.multiply(hand.getWorldQuaternion(new THREE.Quaternion()));
+  const local=hand.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(world);
+  hand.quaternion.slerp(local,weight);hand.updateWorldMatrix(false,false);
+}
+function applyHandsIK(d,weight){
+  const self=d.avatarRoot,other=self===localPlayer?[...playerAvatars.values()][0]:localPlayer;
+  if(!other?.userData?.modelRoot)return;
+  const delta=other.position.clone().sub(self.position);delta.y=0;
+  if(delta.length()>1.25||delta.lengthSq()<.01)return;
+  const side=delta.dot(avatarVector(d,1,0,0))>=0?'left':'right',sign=side==='left'?1:-1;
+  const arm=d.bones[side+'arm'];if(!arm)return;
+  const shoulder=arm.getWorldPosition(new THREE.Vector3());
+  const target=self.position.clone().lerp(other.position,.5);
+  target.y=(self.userData.height+other.userData.height)*.25;
+  const pole=shoulder.clone().add(avatarVector(d,sign*.3,-.45,-.15));
+  solveLimb(arm,d.bones[side+'forearm'],d.bones[side+'hand'],target,pole,weight);
+}
+function applyRigMotion(d,state,t,dt){
+  if(!d.bones||!d.avatarRoot)return;
+  resetRig(d);
+  const special=!['idle','walk','run'].includes(state);
+  if(special&&d.poseState!==state){d.poseState=state;d.poseAmount=0}
+  d.poseAmount=THREE.MathUtils.clamp((d.poseAmount||0)+(special?1:-1)*dt*(special?4.5:5),0,1);
+  const pose=d.poseState,amount=THREE.MathUtils.smoothstep(d.poseAmount,0,1);
+  if(!amount&&state!=='hug')d.hugPartner=null;
+  const gait=d.moveBlend||0,phase=d.gaitPhase,run=d.runningNow;
+  const stride=(run?.30:.19)*gait;
+  for(const [side,sign,offset] of [['left',1,0],['right',-1,Math.PI]]){
+    const p=phase+offset,hip=d.bones[side+'upleg'],knee=d.bones[side+'leg'],foot=d.bones[side+'foot'];
+    if(!hip||!knee||!foot)continue;
+    if(gait>.005){
+      const hipPos=hip.getWorldPosition(new THREE.Vector3()),footPos=foot.getWorldPosition(new THREE.Vector3());
+      const lift=Math.max(0,Math.cos(p))*(run?.15:.075)*gait;
+      const target=footPos.clone().add(avatarVector(d,0,lift,Math.sin(p)*stride));
+      const pole=hipPos.clone().add(avatarVector(d,sign*.06,-.35,.7));
+      const footWorld=foot.getWorldQuaternion(new THREE.Quaternion());
+      solveLimb(hip,knee,foot,target,pole);
+      if(foot.parent)foot.quaternion.copy(foot.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(footWorld));
+    }
+  }
+  rotateRigAxis(d,'spine',[0,1,0],Math.sin(phase)*gait*.07);
+  rotateRigAxis(d,'spine',[1,0,0],gait*(run?-.055:-.025)+Math.sin(t*1.3)*.008);
+  for(const [side,sign,offset] of [['left',1,0],['right',-1,Math.PI]]){
+    const p=phase+offset,opposite=-Math.sin(p)*gait*(run?.85:.52);
+    let upper=[sign*.13,-1,opposite+.06],lower=[sign*.03,-1,opposite+.22];
+    if(amount>0){
+      let u=upper,l=lower;
+      if(pose==='wave'&&side==='right'){u=[sign*.45,.35,.4];l=[sign*.15,.9,.28]}
+      if(pose==='dance'){u=[sign*(.55+Math.sin(t*4+sign)*.22),-.35,.4];l=[sign*.12,-.3,.85]}
+      if(pose==='laugh'){u=[sign*.16,-1,.12];l=[-sign*.13,-.45,.85]}
+      if(pose==='love'&&side==='right'){u=[sign*.14,-.8,.55];l=[-sign*.2,.65,.7]}
+      if(pose==='hands'){u=[sign*.13,-1,.06];l=[sign*.03,-1,.22]}
+      if(pose==='happy'){u=[sign*.55,.68,.4];l=[sign*.2,.9,.25]}
+      if(pose==='sit'){u=[sign*.12,-1,.28];l=[0,-.85,.5]}
+      if(pose==='propose'&&side==='right'){u=[sign*.12,-.55,.85];l=[0,-.45,.9]}
+      if(pose==='hug'){u=[sign*.7,-.5,.5];l=[sign*.2,-.2,.9]}
+      upper=upper.map((v,i)=>THREE.MathUtils.lerp(v,u[i],amount));
+      lower=lower.map((v,i)=>THREE.MathUtils.lerp(v,l[i],amount));
+    }
+    aimDirection(d,side+'arm',side+'forearm',upper);
+    aimDirection(d,side+'forearm',side+'hand',lower);
+  }
+  if(amount>0&&pose==='wave')applyWaveIK(d,amount,t);
+  if(amount>0&&pose==='hug'){rotateRigAxis(d,'spine',[1,0,0],.09*amount);rotateRigAxis(d,'head',[0,1,0],.30*amount);applyHugIK(d,amount)}
+  if(amount>0&&pose==='hands')applyHandsIK(d,amount);
+  if(amount>0&&pose==='laugh')rotateRigAxis(d,'spine',[1,0,0],amount*(.035+Math.sin(t*8)*.025));
+  if(amount>0&&pose==='dance'){rotateRigAxis(d,'spine',[0,1,0],Math.sin(t*4)*.15*amount);rotateRigAxis(d,'spine',[0,0,1],Math.sin(t*4)*.08*amount)}
+  if(amount>0&&pose==='sit'){
+    for(const side of ['left','right'])aimDirection(d,side+'upleg',side+'leg',[0,-.22,1],amount);
+    for(const side of ['left','right'])aimDirection(d,side+'leg',side+'foot',[0,-1,.08],amount);
+  }
+  if(amount>0&&pose==='propose'){
+    orientPalm(d,'right',avatarVector(d,0,1,0),avatarVector(d,0,0,1),amount);
+    aimDirection(d,'rightupleg','rightleg',[0,-.25,1],amount);
+    aimDirection(d,'rightleg','rightfoot',[0,-1,.02],amount);
+    aimDirection(d,'leftupleg','leftleg',[0,-.85,-.45],amount);
+    aimDirection(d,'leftleg','leftfoot',[0,-.18,-1],amount);
+  }
+}
+function updateModelAnimation(d,state,t,dt){
+  const actions=d.animationActions;
+  let next=actions.get(state)||null;
+  if(!next&&state==='run')next=actions.get('walk');
+  if(next!==d.activeAnimation){
+    if(d.activeAnimation)d.activeAnimation.fadeOut(.16);
+    d.activeAnimation=next||null;
+    if(next)next.reset().fadeIn(.16).play();
+    else if(d.animationMixer)for(const action of actions.values())action.stop();
+  }
+  d.animationMixer?.update(dt);
+  if(!next)applyRigMotion(d,state,t,dt);
+}
+
+    function initScene(){
+      scene=new THREE.Scene();scene.background=new THREE.Color('#f1b9a9');scene.fog=new THREE.FogExp2('#e6c0ad',.0042);
+      camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,160);camera.position.set(0,3,10);
+      renderer=new THREE.WebGLRenderer({canvas,antialias:devicePixelRatio<2,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.00;
+      scene.add(new THREE.HemisphereLight('#fff2e4','#6c625b',1.75));const sun=new THREE.DirectionalLight('#ffe4c2',2.35);sun.position.set(-12,18,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-90;scene.add(sun);
+      buildArchitecture();buildFrames();setFrameVisibility();buildParticles();
+      localPlayer=createAvatar(name,role,true);scene.add(localPlayer);localPlayer.position.set(role==='him'?-.55:.55,0,11);cameraYaw=0;attachAvatarModel(localPlayer);applyAllFrameArt();
+      onResize();animate();
+    }
+
+    function buildParticles(){const geom=new THREE.BufferGeometry(),positions=new Float32Array(petalCount*3),colors=[];
+      for(let i=0;i<petalCount;i++){positions[i*3]=(seededRandom(i+4)-.5)*17;positions[i*3+1]=seededRandom(i+37)*6;positions[i*3+2]=-(seededRandom(i+78)*112);colors.push(1,.68+seededRandom(i+4)*.24,.73+seededRandom(i+8)*.2);particles.push({speed:.25+seededRandom(i+22)*.55,phase:seededRandom(i+39)*6.28,sway:.22+seededRandom(i+2)*.4})}
+      const c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=c.height=32;ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(16,16,7,13,.55,0,Math.PI*2);ctx.fill();
+      const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+      geom.setAttribute('position',new THREE.BufferAttribute(positions,3));geom.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));const mat=new THREE.PointsMaterial({map:tex,size:.13,vertexColors:true,transparent:true,opacity:.74,depthWrite:false,sizeAttenuation:true});scene.add(new THREE.Points(geom,mat));scene.userData.petalGeometry=geom;
+    }
+
+    function onResize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();const cap=Math.min(devicePixelRatio,innerWidth<700?1.15:1.5);qualityRatio=qualityRatio?Math.min(qualityRatio,cap):cap;renderer.shadowMap.enabled=innerWidth>=700;renderer.setPixelRatio(qualityRatio);renderer.setSize(innerWidth,innerHeight)}
+    function updateQuality(dt){
+      qualityFrames++;qualityTime+=dt;if(qualityFrames<100)return;
+      const avg=qualityTime/qualityFrames,cap=Math.min(devicePixelRatio,innerWidth<700?1.15:1.5);
+      const next=avg>.023?Math.max(.8,qualityRatio-.15):avg<.0172?Math.min(cap,qualityRatio+.05):qualityRatio;
+      if(Math.abs(next-qualityRatio)>.01){qualityRatio=next;renderer.setPixelRatio(qualityRatio)}
+      qualityFrames=0;qualityTime=0;
+    }
+
+    function animate(){requestAnimationFrame(animate);if(!renderer||!scene)return;const dt=Math.min(clock.getDelta(),.05),elapsed=clock.elapsedTime;skyTime+=dt;if(currentEmote&&localPlayer?.userData.emoteUntil<Date.now())currentEmote='';updateMovement(dt);updateRemote(dt);updateAvatars(elapsed,dt);updateFinaleDoor(dt);updateFinaleGift();updateFinalePetals(dt);updateCamera(dt);updateParticles(dt,elapsed);updateSky();if(localPlayer&&performance.now()-lastFrameRefresh>1100&&localPlayer.position.distanceTo(frameRefreshPosition)>7){lastFrameRefresh=performance.now();frameRefreshPosition.copy(localPlayer.position);for(const id of frameMeshes.keys())applyFrameArt(id)}updateProposalProps();renderer.render(scene,camera);if(socket?.connected&&localPlayer&&performance.now()-lastStateSent>85){lastStateSent=performance.now();socket.emit('player-state',{position:localPlayer.position.toArray(),rotation:localPlayer.rotation.y,walking:localVelocity.length()>.12,running:keys.has('ShiftLeft')||joyVector.run,sitting,emote:currentEmote,jumpHeight:localPlayer.userData.jumpHeight})}}
+
+    function updateMovement(dt){
+  if(!localPlayer||!entryScreen.classList.contains('hidden'))return;
+  const blocked=questionOpen||document.querySelector('.modal.open')||Boolean(localPlayer.userData.hugActive||localPlayer.userData.hugTargetPosition)||(cinematicFocus&&cinematicUntil>Date.now());
+  let forward=blocked?0:(keys.has('KeyW')||keys.has('ArrowUp')?-1:0)+(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-joyVector.y;
+  let strafe=blocked?0:(keys.has('KeyD')||keys.has('ArrowRight')?1:0)+(keys.has('KeyA')||keys.has('ArrowLeft')?-1:0)+joyVector.x;
+  const len=Math.hypot(strafe,forward);if(len>1){strafe/=len;forward/=len}
+  const sin=Math.sin(cameraYaw),cos=Math.cos(cameraYaw),speed=(keys.has('ShiftLeft')||joyVector.run)?4.8:3.1;
+  const tx=(strafe*cos+forward*sin)*speed,tz=(-strafe*sin+forward*cos)*speed;
+  const blend=1-Math.exp(-dt*12);
+  localVelocity.x+=(tx-localVelocity.x)*blend;localVelocity.y+=(tz-localVelocity.y)*blend;
+  const playerData=localPlayer.userData;
+  if(playerData.jumpHeight>0||playerData.jumpVelocity>0){
+    playerData.jumpVelocity-=12.5*dt;
+    playerData.jumpHeight=Math.max(0,playerData.jumpHeight+playerData.jumpVelocity*dt);
+    if(playerData.jumpHeight===0)playerData.jumpVelocity=0;
+  }
+  if(localVelocity.length()<.025)localVelocity.set(0,0);
+  if(localVelocity.lengthSq()>.001){
+    const previousZ=localPlayer.position.z;
+    localPlayer.position.x+=localVelocity.x*dt;localPlayer.position.z+=localVelocity.y*dt;
+    if(finaleDoorPosition&&!finaleDoorOpen&&Math.abs(localPlayer.position.x)<PASSAGE_WIDTH/2+.2){
+      const z=finaleDoorPosition.z;
+      if(previousZ>=z+.22&&localPlayer.position.z<z+.22)localPlayer.position.z=z+.22;
+      else if(previousZ<=z-.22&&localPlayer.position.z>z-.22)localPlayer.position.z=z-.22;
+    }
+    const angle=Math.atan2(localVelocity.x,localVelocity.y);
+    localPlayer.rotation.y+=Math.atan2(Math.sin(angle-localPlayer.rotation.y),Math.cos(angle-localPlayer.rotation.y))*(1-Math.exp(-dt*10));
+    sitting=false;sittingBench=null;if(currentEmote!=='propose'){currentEmote='';localPlayer.userData.emoteUntil=0}
+  }
+  localPlayer.position.x=THREE.MathUtils.clamp(localPlayer.position.x,-7.8,7.8);
+  localPlayer.position.z=THREE.MathUtils.clamp(localPlayer.position.z,roomCenterZ(4)-9,13);
+  updateCurrentRoom();
+}
+function updateRemote(dt){
+  updateQuality(dt);
+  for(const a of playerAvatars.values()){
+    const d=a.userData;if(!d.netPosition)continue;
+    const position=d.hugTargetPosition||d.netPosition,rotation=Number.isFinite(d.hugTargetRotation)?d.hugTargetRotation:d.netRotation;
+    const blend=1-Math.exp(-dt*(d.hugTargetPosition?7:13));
+    a.position.x=THREE.MathUtils.lerp(a.position.x,position.x,blend);
+    a.position.z=THREE.MathUtils.lerp(a.position.z,position.z,blend);
+    const delta=Math.atan2(Math.sin(rotation-a.rotation.y),Math.cos(rotation-a.rotation.y));
+    a.rotation.y+=delta*blend;
+  }
+}
+
+    function updateCurrentRoom(){
+      const idx=THREE.MathUtils.clamp(Math.round((2-localPlayer.position.z)/ROOM_LENGTH),0,4);
+      if(idx!==currentRoom){currentRoom=idx;setFrameVisibility();$('#roomLabel').textContent=roomNames[idx].toUpperCase();if(idx===4)toast('The last room. Take your time.')}
+      let closest=null,distance=Infinity;
+      for(const bench of benchPositions){const d=Math.hypot(localPlayer.position.x-bench.x,localPlayer.position.z-bench.z);if(d<distance){closest=bench;distance=d}}
+      nearbyBench=closest&&distance<2.8?closest:null;
+      const doorDistance=finaleDoorPosition?Math.hypot(localPlayer.position.x-finaleDoorPosition.x,localPlayer.position.z-finaleDoorPosition.z):Infinity;
+      nearbyFinaleDoor=doorDistance<2.8;
+      nearbyBirthdayGift=idx===4&&finaleGiftPosition&&Math.hypot(localPlayer.position.x-finaleGiftPosition.x,localPlayer.position.z-finaleGiftPosition.z)<3.8;
+      const prompt=$('#interactPrompt');prompt.classList.toggle('visible',Boolean(nearbyBench)||sitting||nearbyFinaleDoor||nearbyBirthdayGift);prompt.classList.toggle('gift-prompt',nearbyBirthdayGift);
+      prompt.textContent=sitting?'E  Stand up':nearbyBirthdayGift?(finaleGiftOpened?'Read your birthday message  ♥':'Open your birthday gift  ✨'):nearbyFinaleDoor?(finaleDoorOpen?'E  Close the birthday door':'E  Open the birthday door'):'E  Sit together';
+    }
+
+    function updateAvatars(t,dt){
+  for(const avatar of [localPlayer,...playerAvatars.values()]){
+    if(!avatar)continue;
+    const d=avatar.userData,local=avatar===localPlayer;
+    if(d.hugActive&&d.hugUntil<=Date.now()){
+      d.hugActive=false;d.hugTargetPosition=null;d.hugTargetRotation=null;
+      d.emote='';d.emoteUntil=0;
+      if(local){currentEmote='';localPlayer.userData.emote=''}
+    }
+    if(d.hugTargetPosition){
+      if(local){
+        const blend=1-Math.exp(-dt*(d.hugActive?7:5));
+        avatar.position.x=THREE.MathUtils.lerp(avatar.position.x,d.hugTargetPosition.x,blend);
+        avatar.position.z=THREE.MathUtils.lerp(avatar.position.z,d.hugTargetPosition.z,blend);
+        const rotation=Number.isFinite(d.hugTargetRotation)?d.hugTargetRotation:avatar.rotation.y;
+        avatar.rotation.y+=Math.atan2(Math.sin(rotation-avatar.rotation.y),Math.cos(rotation-avatar.rotation.y))*blend;
+      }
+      const angle=Math.atan2(Math.sin((d.hugTargetRotation??avatar.rotation.y)-avatar.rotation.y),Math.cos((d.hugTargetRotation??avatar.rotation.y)-avatar.rotation.y));
+      if(!d.hugActive&&Math.hypot(avatar.position.x-d.hugTargetPosition.x,avatar.position.z-d.hugTargetPosition.z)<.025&&Math.abs(angle)<.03){
+        d.hugTargetPosition=null;d.hugTargetRotation=null;d.hugOriginPosition=null;d.hugOriginRotation=null;
+      }
+    }
+    const walking=local?Math.min(1,localVelocity.length()/3.1):Number(Boolean(d.walking));
+    const running=local?(keys.has('ShiftLeft')||joyVector.run):Boolean(d.running);
+    d.runningNow=running;
+    d.moveBlend+=(walking-d.moveBlend)*(1-Math.exp(-dt*9));
+    d.gaitPhase+=dt*(2.2+d.moveBlend*(running?10.5:6.8));
+    const step=Math.sin(d.gaitPhase),amp=d.moveBlend,sit=local?sitting:Boolean(d.sit),emote=d.emoteUntil>Date.now()?d.emote:'';
+    if(d.modelRoot){
+      const state=emote||(sit?'sit':(d.jumpHeight||0)>.04?'jump':running?'run':walking>.06?'walk':'idle');
+      updateModelAnimation(d,state,t,dt);
+      const poseAmount=THREE.MathUtils.smoothstep(d.poseAmount||0,0,1);
+      const lowering=d.poseState==='sit'?-.2*poseAmount:d.poseState==='propose'?-.46*poseAmount:0;
+      avatar.position.y=(d.jumpHeight||0)+lowering+Math.max(0,Math.sin(d.gaitPhase*2))*(d.moveBlend*.014);
+      continue;
+    }
+    for(const {node,knee,side} of d.legPivots){
+      const stride=Math.sin(d.gaitPhase+side*Math.PI/2);
+      const lift=Math.max(0,stride)*.075*amp;
+      node.position.y=.98+lift;
+      node.rotation.x=sit?-1.28:stride*.25*amp;
+      knee.rotation.x=sit?1.35:Math.max(0,stride)*.4*amp;
+      if(emote==='propose'){node.rotation.x=side===-1?-1.35:.45;knee.rotation.x=side===-1?1.4:1.65}
+    }
+    for(const {node,elbow,side} of d.armPivots){
+      let x=-step*side*.34*amp,z=side*.045,bend=-.10;
+      if(sit)x=-.28;
+      if(emote==='wave'&&side===-1){x=-1.85+Math.sin(t*7)*.17;z=-.28;bend=-.65}
+      if(emote==='dance'){x=-.82+Math.sin(t*5+side)*.54;z=side*.24;bend=-.3}
+      if(emote==='laugh'){x=-.55+Math.sin(t*11)*.08;z=side*.12;bend=-1.3}
+      if(emote==='hug'){x=-.82;z=side*.56;bend=-.95}
+      if(emote==='hands'){x=-.78;z=-side*.35;bend=-.2}
+      if(emote==='love'&&side===-1){x=-1.45;z=-.2;bend=-.55}
+      if(emote==='happy'){x=-2.05;z=side*.37;bend=-.18}
+      if(emote==='propose'&&side===-1){x=-1.22;z=-.22;bend=-.08}
+      node.rotation.x=x;node.rotation.z=z;elbow.rotation.x=bend;
+    }
+    d.torso.rotation.x=emote==='propose'?-.18:-amp*.035;
+    d.torso.rotation.z=emote==='dance'?Math.sin(t*5)*.07:emote==='laugh'?Math.sin(t*11)*.045:Math.cos(d.gaitPhase)*amp*.018;
+    avatar.position.y=emote==='propose'?-.12:sit?-.20:(d.jumpHeight||0)+Math.max(0,Math.sin(d.gaitPhase*2))*(amp*.012);
+  }
+}
+
+    function updateCamera(dt){
+      if(!localPlayer)return;
+      const height=localPlayer.userData.height||1.78,vertical=localPlayer.position.y;
+      const cameraReferenceHeight=1.86;
+      const target=new THREE.Vector3(localPlayer.position.x,vertical+cameraReferenceHeight*.82,localPlayer.position.z);
+      if(cinematicFocus&&cinematicUntil<=Date.now())cinematicFocus=null;
+      const cinematic=cinematicUntil>Date.now();
+      localPlayer.visible=cameraThirdPerson||cinematic;
+      if(cinematic){
+        const partner=[...playerAvatars.values()][0],center=cinematicFocus?.clone()||(partner?localPlayer.position.clone().lerp(partner.position,.5):localPlayer.position.clone());
+        if(!cinematicFocus)center.y+=height*.72;
+        const progress=1-(cinematicUntil-Date.now())/8000,angle=progress*1.05;
+        const desired=center.clone().add(new THREE.Vector3(Math.sin(angle)*4.2,1.8,Math.cos(angle)*4.2));
+        camera.position.lerp(desired,1-Math.exp(-dt*1.1));camera.lookAt(center);return;
+      }
+      if(cameraThirdPerson){
+        const distance=4.15,pitch=THREE.MathUtils.clamp(cameraPitch,-.18,.55);
+        const desired=new THREE.Vector3(target.x+Math.sin(cameraYaw)*distance,vertical+cameraReferenceHeight*1.15+pitch*2.2,target.z+Math.cos(cameraYaw)*distance);
+        camera.position.lerp(desired,1-Math.exp(-dt*5.5));camera.lookAt(target);
+      }else{
+        const head=localPlayer.userData.bones?.head;
+        const eye=head?head.getWorldPosition(new THREE.Vector3()):localPlayer.position.clone().add(new THREE.Vector3(0,height*.86,0));
+        if(head)eye.y+=height*.11;
+        eye.x-=Math.sin(cameraYaw)*.08;eye.z-=Math.cos(cameraYaw)*.08;
+        camera.position.copy(eye);camera.rotation.order='YXZ';camera.rotation.y=cameraYaw;
+        camera.rotation.x=THREE.MathUtils.clamp(cameraPitch,-1.15,1.15);camera.rotation.z=0;
+      }
+    }
+    function toggleCamera(){
+      cameraThirdPerson=!cameraThirdPerson;cinematicUntil=0;cinematicFocus=null;
+      if(localPlayer)localPlayer.visible=cameraThirdPerson;
+      cameraPitch=THREE.MathUtils.clamp(cameraPitch,-.18,.55);
+      toast(cameraThirdPerson?'Third-person view':'First-person view');
+    }
+
+    function updateParticles(dt,t){const attr=scene?.userData.petalGeometry?.attributes.position;if(!attr)return;for(let i=0;i<petalCount;i++){let y=attr.array[i*3+1]-particles[i].speed*dt;if(y<.08)y=6+Math.random()*2;attr.array[i*3+1]=y;attr.array[i*3]+=Math.sin(t*1.4+particles[i].phase)*particles[i].sway*dt;attr.array[i*3+2]+=.15*dt}attr.needsUpdate=true;const stars=scene.userData.stars;if(stars)stars.visible=(Math.sin(t*.045-Math.PI/2)+1)/2>.38}
+    function updateSky(){if(skyTime-lastSkyUpdate<.2)return;lastSkyUpdate=skyTime;const u=(Math.sin(skyTime*.045-Math.PI/2)+1)/2;const c=new THREE.Color('#f2c2aa').lerp(new THREE.Color('#34354e'),u);scene.background.copy(c);scene.fog.color.copy(c).lerp(new THREE.Color('#dfc6bd'),.24);for(const entry of roomMaterials){for(const child of entry.group.children){if(child.userData.sky)child.material.color.set('#ffffff').lerp(new THREE.Color('#777da3'),u*.65)}}}
+
+    // === PHOTO MEMORY: IndexedDB fallback with optional private cloud sync ===
+    const dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open('our-museum-private',1);req.onupgradeneeded=()=>req.result.createObjectStore('museum',{keyPath:'key'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
+    let saveTimer=0,cloudReady=false,cloudPhotoIds=new Set(),cloudWriteChain=Promise.resolve(),cloudPhotoChain=Promise.resolve();
+function cloudConfigured(){return Boolean(window.MUSEUM_SUPABASE_URL&&window.MUSEUM_SUPABASE_ANON_KEY)}
+async function callMuseumCloud(action,payload={}){
+  if(!cloudConfigured())throw new Error('Supabase URL and anon key are missing from config.js.');
+  const response=await fetch(`${window.MUSEUM_SUPABASE_URL.replace(/\/$/,'')}/functions/v1/museum-photos`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':window.MUSEUM_SUPABASE_ANON_KEY,'Authorization':`Bearer ${window.MUSEUM_SUPABASE_ANON_KEY}`},
+    body:JSON.stringify({action,roomCode:$('#roomCode').value.trim(),...payload})
+  });
+  const text=await response.text();let result;
+  try{result=text?JSON.parse(text):{}}
+  catch{throw new Error(`Supabase returned an unreadable response (${response.status}).`)}
+  if(!response.ok)throw new Error(result.error||`Supabase request failed (${response.status}).`);
+  return result;
+}
+function readBlobAsDataUrl(blob){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(reader.error||new Error('Could not read the downloaded photo.'));reader.readAsDataURL(blob);
+  });
+}
+function cloudPhotoMetadata(photo){
+  return{id:photo.id,name:photo.name,width:photo.width,height:photo.height,frameId:photo.frameId||null};
+}
+function persistCloudState(){
+  if(!cloudReady||!canEdit)return;
+  const state={
+    version:2,roomNames:[...roomNames],coupleNames:[...coupleNames],
+    photos:[...cloudPhotoIds].map(id=>photoStore.get(id)).filter(Boolean).map(cloudPhotoMetadata),
+    frames:[...frameStore.values()],benchAccepted:Boolean(savedState.benchAccepted)
+  };
+  cloudWriteChain=cloudWriteChain.then(async()=>{
+    await callMuseumCloud('save_state',{state});
+    $('#saveLabel').textContent='Saved on this device + cloud';
+  }).catch(error=>{
+    console.error('Cloud gallery save failed',error);$('#saveLabel').textContent='Saved here · cloud save failed';
+    toast(`Cloud save failed: ${error.message}`);
+  });
+}
+async function uploadPhotoToCloud(photo){
+  if(!cloudReady)return false;
+  try{
+    const upload=cloudPhotoChain.then(()=>callMuseumCloud('put_photo',{photo}));
+    cloudPhotoChain=upload.catch(()=>{});
+    await upload;
+    cloudPhotoIds.add(photo.id);return true;
+  }catch(error){console.error('Cloud photo upload failed',error);toast(`Photo saved here, but cloud upload failed: ${error.message}`);return false}
+}
+function deleteCloudPhoto(id){
+  if(!cloudReady||!cloudPhotoIds.has(id))return;
+  cloudPhotoIds.delete(id);
+  const deletion=cloudPhotoChain.then(()=>callMuseumCloud('delete_photo',{photoId:id}));
+  cloudPhotoChain=deletion.catch(error=>{
+    console.error('Cloud photo deletion failed',error);toast(`Photo removed here, but cloud deletion failed: ${error.message}`);
+  });
+}
+async function loadCloudState(){
+  cloudReady=false;cloudPhotoIds=new Set();
+  if(!cloudConfigured()){
+    $('#saveLabel').textContent='Saved on this device';
+    toast('Cloud storage is not configured; photos only save on this device.');
+    return;
+  }
+  try{
+    const localPhotos=[...photoStore.values()],previouslySynced=new Set(savedState.cloudPhotoIds||[]);
+    const result=await callMuseumCloud('load'),remotePhotos=Array.isArray(result.photos)?result.photos:[];
+    const loadedPhotos=await Promise.all(remotePhotos.map(async remote=>{
+      if(!remote.signedUrl)throw new Error(`Supabase did not provide a download link for ${remote.name||remote.id}.`);
+      const response=await fetch(remote.signedUrl);
+      if(!response.ok)throw new Error(`Could not download ${remote.name||remote.id} (${response.status}).`);
+      const photo={...remote,data:await readBlobAsDataUrl(await response.blob())};
+      delete photo.signedUrl;
+      return photo;
+    }));
+    cloudPhotoIds=new Set(loadedPhotos.map(photo=>photo.id));
+    const pendingLocalPhotos=result.state
+      ?localPhotos.filter(photo=>!cloudPhotoIds.has(photo.id)&&!previouslySynced.has(photo.id))
+      :localPhotos;
+    photoStore.clear();
+    for(const photo of loadedPhotos)photoStore.set(photo.id,photo);
+    for(const photo of pendingLocalPhotos)photoStore.set(photo.id,photo);
+    if(result.state){
+      if(result.state.roomNames)applyRoomNames(result.state.roomNames);
+      if(result.state.coupleNames)applyCoupleNames(result.state.coupleNames);
+      if(result.state.frames)applyFrameSet(result.state.frames);
+      if(result.state.benchAccepted!==undefined)savedState.benchAccepted=Boolean(result.state.benchAccepted);
+    }
+    cloudReady=true;setFrameVisibility();applyAllFrameArt();renderPhotoGrid();
+    for(const photo of pendingLocalPhotos)await uploadPhotoToCloud(photo);
+    scheduleSave();
+    toast(result.state?'Your cloud-saved museum is ready.':'Cloud photo storage is ready.');
+  }catch(error){
+    cloudReady=false;console.error('Cloud gallery could not be loaded',error);
+    $('#saveLabel').textContent='Saved here · cloud unavailable';
+    toast(`Could not load cloud photos: ${error.message}. Local photos are still available.`);
+  }
+}
+async function loadLocal(){
+  try{
+    const db=await dbPromise;
+    const state=await new Promise((resolve,reject)=>{const r=db.transaction('museum').objectStore('museum').get('room-1507');r.onsuccess=()=>resolve(r.result?.value||null);r.onerror=()=>reject(r.error)});
+    if(!state)return;
+    savedState=state;
+    if(state.roomNames)applyRoomNames(state.roomNames);
+    if(state.coupleNames)applyCoupleNames(state.coupleNames);
+    cloudPhotoIds=new Set(state.cloudPhotoIds||[]);
+    for(const p of state.photos||[])photoStore.set(p.id,p);
+    if(state.version===2)applyFrameSet(state.frames||[]);
+    else {
+      const used=new Set();
+      for(let room=0;room<5;room++){
+        const old=(state.frames||[]).filter(f=>f.room===room&&f.photoId).slice(0,7);
+        const slots=[0,1,2,4,5,6,3];
+        old.forEach((f,i)=>{
+          const dest=frameStore.get(`frame-${room*7+slots[i]}`);
+          Object.assign(dest,{active:true,photoId:f.photoId,caption:f.caption||'',favorite:!!f.favorite,zoom:f.zoom||1,panX:f.panX||0,panY:f.panY||0});
+          used.add(f.photoId);
+        });
+        layoutRoom(room);
+      }
+      for(const p of photoStore.values())p.frameId=null;
+      for(const f of frameStore.values())if(f.photoId&&photoStore.has(f.photoId))photoStore.get(f.photoId).frameId=f.id;
+      scheduleSave();
+    }
+    setFrameVisibility();applyAllFrameArt();toast('Your saved museum is ready.');
+  }catch(e){console.warn('Local save could not be opened',e);toast('Your browser could not open local photo storage.')}
+}
+function scheduleSave(){
+  clearTimeout(saveTimer);$('#saveLabel').textContent='Saving…';
+  saveTimer=setTimeout(async()=>{
+    try{
+      const db=await dbPromise;
+      const state={version:2,roomNames:[...roomNames],coupleNames:[...coupleNames],photos:[...photoStore.values()],frames:[...frameStore.values()],benchAccepted:Boolean(savedState.benchAccepted),cloudPhotoIds:[...cloudPhotoIds]};
+      savedState=state;
+      await new Promise((resolve,reject)=>{const tx=db.transaction('museum','readwrite');tx.objectStore('museum').put({key:'room-1507',value:state});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});
+      $('#saveLabel').textContent='Saved on this device';
+      persistCloudState();
+    }catch(e){console.error(e);$('#saveLabel').textContent='Could not save locally';toast('Your browser storage may be full.')}
+  },350);
+}
+function applyFrameSet(frames){
+  for(const remote of frames){
+    let f=frameStore.get(remote?.id);
+    if(!f){
+      const idMatch=/^frame-(\d+)$/.exec(remote?.id||''),room=Number(remote?.room),side=Number(remote?.side),idNumber=Number(idMatch?.[1]);
+      if(!idMatch||idNumber<35||!Number.isInteger(room)||room<0||room>4||![-1,1].includes(side))continue;
+      f=createFrame(room,Number.isInteger(remote.slot)?remote.slot:idNumber,side,false,idNumber);
+    }
+    const view=frameMeshes.get(remote.id);if(!view)continue;
+      for(const k of ['active','photoId','caption','favorite','zoom','panX','panY','order','aspect'])if(remote[k]!==undefined)f[k]=remote[k];
+    const center=roomCenterZ(f.room),z=Number(remote.positionZ);
+    if(Number.isFinite(z)){f.positionZ=THREE.MathUtils.clamp(z,center-8,center+8);view.root.position.z=f.positionZ}
+    resizeFrame(f.id,frameAspect(f));
+  }
+  for(const p of photoStore.values())p.frameId=null;
+  for(const f of frameStore.values())if(f.active&&f.photoId&&photoStore.has(f.photoId))photoStore.get(f.photoId).frameId=f.id;
+  setFrameVisibility();
+}
+function setEditor(value){
+  canEdit=Boolean(value);
+  $('#editMuseumTitle').disabled=!canEdit;
+  document.querySelectorAll('[data-editor]').forEach(el=>el.hidden=!canEdit);
+  if(!canEdit){arrangeMode=false;movingFrame=null;$('#manageModal').classList.remove('open');$('#photoModal').classList.remove('open');$('#frameModal').classList.remove('open');$('#placementModal')?.classList.remove('open');$('#titleModal')?.classList.remove('open')}
+}
+function sendSnapshot(){
+  if(!socket?.connected||!isMuseumOwner)return;
+  socket.emit('museum-snapshot',{roomNames:[...roomNames],coupleNames:[...coupleNames],frames:[...frameStore.values()],photos:[...photoStore.values()].map(({id})=>({id}))});
+}
+function publishFrames(){
+  if(!canEdit)return;
+  socket?.emit('museum-state',{roomNames:[...roomNames],coupleNames:[...coupleNames],frames:[...frameStore.values()],photos:[...photoStore.keys()]});
+}
+function receiveFrames(data){
+  if(!data)return;
+  if(data.roomNames)applyRoomNames(data.roomNames);
+  if(data.coupleNames)applyCoupleNames(data.coupleNames);
+  if(Array.isArray(data.photos)){const keep=new Set(data.photos.map(p=>typeof p==='string'?p:p.id));for(const id of photoStore.keys())if(!keep.has(id))photoStore.delete(id)}
+  applyFrameSet(data.frames||[]);applyAllFrameArt();scheduleSave();
+  const ids=(data.photos||[]).map(p=>typeof p==='string'?p:p.id).filter(id=>id&&!photoStore.has(id));
+  if(ids.length)socket?.emit('museum-sync-request',{ids});
+}
+function openFrameManager(){
+  if(!canEdit)return;
+  const select=$('#manageRoom');select.replaceChildren();
+  roomNames.forEach((name,i)=>select.add(new Option(name,i)));
+  select.value=String(Math.max(0,currentRoom));$('#roomNameEdit').value=roomNames[Number(select.value)];renderFrameManager();
+  $('#manageModal').classList.add('open');
+}
+function renderFrameManager(){
+  const room=Number($('#manageRoom').value),list=$('#manageList'),side=Number($('#manageWall').value);list.replaceChildren();
+  for(const wallSide of [-1,1]){
+    const frames=[...frameStore.values()].filter(f=>f.room===room&&f.side===wallSide&&f.active).sort((a,b)=>(a.order??a.slot)-(b.order??b.slot));
+    const heading=document.createElement('div');heading.className='manage-wall-title';heading.textContent=`${wallSide===-1?'Left wall':'Right wall'} · ${frames.length}/${MAX_FRAMES_PER_WALL}`;list.append(heading);
+    frames.forEach((f,i)=>{
+      const row=document.createElement('div');row.className='manage-row';
+      const label=document.createElement('span');label.textContent=`Frame ${i+1} · ${photoStore.get(f.photoId)?.name||'Empty'}`;
+      const button=document.createElement('button');button.type='button';button.className='sub-btn delete';button.textContent='Delete frame';button.setAttribute('aria-label',`Delete frame ${i+1}`);button.onclick=()=>deleteFrame(f.id);
+      row.append(label,button);list.append(row);
+    });
+  }
+  const activeCount=[...frameStore.values()].filter(f=>f.room===room&&f.side===side&&f.active).length;
+  $('#addFrame').disabled=activeCount>=MAX_FRAMES_PER_WALL;
+}
+function deleteFrame(id){
+  if(!canEdit)return;
+  const f=frameStore.get(id);if(!f?.active)return;
+  rememberUndo('delete frame');
+  const p=photoStore.get(f.photoId);if(p)p.frameId=null;
+  Object.assign(f,{active:false,photoId:null,caption:'',favorite:false,zoom:1,panX:0,panY:0,aspect:DEFAULT_FRAME_ASPECT});
+  resizeFrame(f.id,DEFAULT_FRAME_ASPECT);
+  layoutRoom(f.room);setFrameVisibility();applyAllFrameArt();scheduleSave();publishFrames();
+  $('#frameModal').classList.remove('open');renderFrameManager();toast('Frame removed. Its photo stays in the studio.');
+}
+function addFrame(){
+  if(!canEdit)return;
+  const room=Number($('#manageRoom').value),side=Number($('#manageWall').value);
+  const active=[...frameStore.values()].filter(f=>f.room===room&&f.side===side&&f.active);
+  if(active.length>=MAX_FRAMES_PER_WALL){toast('This wall already has the maximum of six frames.');return}
+  rememberUndo('add frame');
+  let f=[...frameStore.values()].find(frame=>frame.room===room&&frame.side===side&&!frame.active);
+  if(!f){
+    while(frameStore.has(`frame-${nextFrameId}`))nextFrameId++;
+    f=createFrame(room,nextFrameId,side,false,nextFrameId);
+  }
+  f.active=true;f.order=active.reduce((latest,frame)=>Math.max(latest,frame.order??frame.slot),-1)+1;resizeFrame(f.id,frameAspect(f));layoutRoom(room);setFrameVisibility();applyAllFrameArt();scheduleSave();publishFrames();renderFrameManager();toast('Frame added. Use Add photos to fill it.');
+}
+
+    function applyFrameArt(id){
+      const f=frameStore.get(id),view=frameMeshes.get(id);if(!f||!view)return;
+      const photo=photoStore.get(f.photoId),distance=localPlayer?localPlayer.position.distanceTo(view.root.position):0,cached=frameTextureCache.get(id),near=distance<27;
+      resizeFrame(id,frameAspect(f));
+      const photoAspect=photo?.width>0&&photo?.height>0?photo.width/photo.height:DEFAULT_FRAME_ASPECT;
+      const sizeX=view.w/view.baseW,sizeY=view.h/view.baseH;
+      const surfaceAspect=((view.baseW-.12)*sizeX)/((view.baseH-.12)*sizeY);
+      const fitX=photoAspect<surfaceAspect?photoAspect/surfaceAspect:1;
+      const fitY=photoAspect>surfaceAspect?surfaceAspect/photoAspect:1;
+      view.art.scale.set(sizeX*fitX,sizeY*fitY,1);
+      if(photo?.data&&near){
+        let tex=cached?.photoId===photo.id?cached.texture:null;
+        if(tex){
+          const zoom=Math.max(1,Number(f.zoom)||1),repeat=1/zoom;
+          tex.repeat.set(repeat,repeat);
+          tex.offset.set(THREE.MathUtils.clamp((1-repeat)/2+(f.panX||0)*(1-repeat)/2,0,1-repeat),THREE.MathUtils.clamp((1-repeat)/2+(f.panY||0)*(1-repeat)/2,0,1-repeat));
+          view.art.material.dispose();view.art.material=new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide});
+        }else new THREE.TextureLoader().load(photo.data,(loaded)=>{
+          if(frameStore.get(id)?.photoId!==photo.id){loaded.dispose();return}
+          const old=frameTextureCache.get(id);old?.texture.dispose();loaded.colorSpace=THREE.SRGBColorSpace;loaded.minFilter=THREE.LinearMipmapLinearFilter;loaded.wrapS=loaded.wrapT=THREE.ClampToEdgeWrapping;loaded.anisotropy=Math.min(8,renderer?.capabilities.getMaxAnisotropy()||1);frameTextureCache.set(id,{photoId:photo.id,texture:loaded});applyFrameArt(id);
+        });
+      }else{
+        if(cached){cached.texture.dispose();frameTextureCache.delete(id)}
+        const key=`${id}:${f.favorite}`,art=placeholderTextures.get(key)||makeArtTexture(Number(id.split('-')[1])+1,f.favorite);placeholderTextures.set(key,art);
+        view.art.material.dispose();view.art.material=new THREE.MeshBasicMaterial({map:art,side:THREE.DoubleSide});
+      }
+      view.art.position.x=0;view.art.position.y=0;view.tag.visible=Boolean(f.caption);
+      if(f.caption){view.tag.material.map.dispose?.();view.tag.material.map=makeCaptionTexture(f.caption);view.tag.material.needsUpdate=true}
+      view.root.userData.favorite=f.favorite;
+    }
+    function applyAllFrameArt(){for(const id of frameMeshes.keys())applyFrameArt(id)}
+    function rememberUndo(label){undoStack.push({label,photoIds:[...photoStore.keys()],photos:[...photoStore.values()].map(p=>({...p})),frames:[...frameStore.values()].map(f=>({...f}))});if(undoStack.length>30)undoStack.shift()}
+    function undoLast(){
+      if(!canEdit)return;
+      const entry=undoStack.pop();if(!entry){toast('Nothing to undo yet.');return}
+      const keep=new Set(entry.photoIds),savedFrames=new Set(entry.frames.map(f=>f.id));
+      for(const id of photoStore.keys())if(!keep.has(id))photoStore.delete(id);
+      for(const p of entry.photos||[])photoStore.set(p.id,p);
+      for(const f of frameStore.values())if(!savedFrames.has(f.id)){f.active=false;f.photoId=null;f.caption='';f.favorite=false}
+      for(const f of entry.frames)if(frameStore.has(f.id)){Object.assign(frameStore.get(f.id),f);const view=frameMeshes.get(f.id);if(view&&Number.isFinite(f.positionZ))view.root.position.z=f.positionZ}
+      for(const p of photoStore.values())p.frameId=null;
+      for(const f of frameStore.values())if(f.photoId&&photoStore.has(f.photoId))photoStore.get(f.photoId).frameId=f.id;
+      const restoredPhotos=(entry.photos||[]).filter(photo=>cloudReady&&!cloudPhotoIds.has(photo.id));
+      for(const photo of restoredPhotos)uploadPhotoToCloud(photo).then(scheduleSave);
+      setFrameVisibility();applyAllFrameArt();scheduleSave();renderPhotoGrid();publishFrames();
+      if($('#manageModal').classList.contains('open'))renderFrameManager();
+      toast(`Undid: ${entry.label}`);
+    }
+    let placementQueue=[],placementSelected=null;
+function openPlacement(ids, preferredFrame=null){
+  if(!canEdit||!ids.length)return;
+  placementQueue=[...ids];placementSelected=ids[0];
+  const f=frameStore.get(preferredFrame);
+  const room=f?.room??Math.max(0,currentRoom);
+  $('#placeRoom').replaceChildren(...roomNames.map((n,i)=>new Option(n,i)));
+  $('#placeRoom').value=String(room);
+  renderPlacement(preferredFrame);$('#placementModal').classList.add('open');
+}
+
+function renderPlacement(preferredFrame=null){
+  const grid=$('#placeThumbs');grid.replaceChildren();
+  for(const id of placementQueue){
+    const p=photoStore.get(id);if(!p)continue;
+    const b=document.createElement('button');b.className='place-thumb'+(id===placementSelected?' selected':'');b.title=p.name;
+    const img=document.createElement('img');img.src=p.data;img.alt=p.name;b.append(img);
+    b.onclick=()=>{placementSelected=id;renderPlacement()};grid.append(b);
+  }
+  const p=photoStore.get(placementSelected);
+  $('#placeFilename').textContent=p?.name||'';
+  $('#placeCaption').value=frameStore.get(p?.frameId)?.caption||'';
+  refreshPlaceFrames(preferredFrame);
+}
+
+function refreshPlaceFrames(preferredFrame=null){
+  const room=Number($('#placeRoom').value),select=$('#placeFrame');
+  const frames=[...frameStore.values()].filter(f=>f.room===room&&f.active).sort((a,b)=>a.side-b.side||(a.order??a.slot)-(b.order??b.slot));
+  const wallCounts={};
+  select.replaceChildren(...frames.map(f=>{
+    wallCounts[f.side]=(wallCounts[f.side]||0)+1;
+    const wall=f.side===-1?'Left wall':'Right wall';
+    return new Option(`${wall} · Frame ${wallCounts[f.side]} · ${photoStore.get(f.photoId)?.name||'Empty'}`,f.id);
+  }));
+  const target=frames.find(f=>f.id===preferredFrame)||frames.find(f=>!f.photoId)||frames[0];
+  if(target)select.value=target.id;
+  updatePlaceButton();
+}
+
+function updatePlaceButton(){
+  const f=frameStore.get($('#placeFrame').value);
+  $('#placeConfirm').disabled=!f||!photoStore.has(placementSelected);
+  $('#placeConfirm').textContent=f?.photoId&&f.photoId!==placementSelected?'Replace photo':'Place photo';
+}
+
+function placeSelectedPhoto(){
+  const f=frameStore.get($('#placeFrame').value),p=photoStore.get(placementSelected);
+  if(!canEdit||!f||!p)return;
+  rememberUndo('place photo');
+  if(p.frameId&&p.frameId!==f.id){
+    const old=frameStore.get(p.frameId);
+    if(old){old.photoId=null;old.aspect=DEFAULT_FRAME_ASPECT;resizeFrame(old.id,old.aspect);applyFrameArt(old.id);socket?.emit('museum-caption',{frameId:old.id,caption:old.caption,photoId:null,aspect:old.aspect})}
+  }
+  f.caption=$('#placeCaption').value.trim();assignPhoto(p,f.id);
+  socket?.emit('museum-caption',{frameId:f.id,caption:f.caption,photoId:p.id,zoom:f.zoom,panX:f.panX,panY:f.panY,aspect:f.aspect});
+  applyAllFrameArt();scheduleSave();publishFrames();
+  placementQueue=placementQueue.filter(id=>id!==p.id);
+  if(!placementQueue.length){$('#placementModal').classList.remove('open');renderPhotoGrid();toast('Photo placed.');return}
+  placementSelected=placementQueue[0];renderPlacement();toast('Photo placed. Choose the next frame.');
+}
+    function nextFrame(){return [...frameStore.values()].find(f=>f.active&&!f.photoId)?.id||null}
+    function assignPhoto(photo,frameId){if(!canEdit)return;const frame=frameStore.get(frameId);if(!frame)return;if(frame.photoId&&frame.photoId!==photo.id){const old=photoStore.get(frame.photoId);if(old)old.frameId=null}frame.photoId=photo.id;frame.aspect=photo.width>0&&photo.height>0?photo.width/photo.height:DEFAULT_FRAME_ASPECT;photo.frameId=frameId;resizeFrame(frameId,frame.aspect);applyFrameArt(frameId);scheduleSave();emitMuseumPhoto(photo,frame);}
+    const PHOTO_MAX_EDGE=3072,PHOTO_MAX_BYTES=9.5*1024*1024,PHOTO_CHUNK=160000;
+    let photoTransferSequence=0;
+    const incomingPhotoTransfers=new Map();
+    function isPhotoFile(file){return file.type.startsWith('image/')||(!file.type&&/.(jpe?g|png|webp|avif)$/i.test(file.name))}
+    async function prepareImage(file){
+      if(!isPhotoFile(file))return null;
+      const url=URL.createObjectURL(file);
+      try{
+        const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=url});
+        let scale=Math.min(1,PHOTO_MAX_EDGE/Math.max(img.naturalWidth,img.naturalHeight));
+        const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+        ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+        let data='';
+        for(let pass=0;pass<5;pass++){
+          canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+          canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+          ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+          ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+          ctx.drawImage(img,0,0,canvas.width,canvas.height);
+          for(const quality of [.96,.93,.90]){
+            data=canvas.toDataURL('image/jpeg',quality);
+            if((data.length-data.indexOf(',')-1)*.75<=PHOTO_MAX_BYTES)break;
+          }
+          if((data.length-data.indexOf(',')-1)*.75<=PHOTO_MAX_BYTES)break;
+          scale*=.82;
+        }
+        if((data.length-data.indexOf(',')-1)*.75>PHOTO_MAX_BYTES)throw Error('Photo is too large.');
+        return{id:'photo-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)),name:file.name,data,width:canvas.width,height:canvas.height,frameId:null};
+      }catch(error){console.warn('Photo could not be prepared',error);toast('Could not open '+file.name);return null}
+      finally{URL.revokeObjectURL(url)}
+    }
+    // Send large images in small Socket.IO packets so high-resolution photos can be shared.
+    function emitMuseumPhoto(photo,frame){
+      if(!socket?.connected||!photo?.data)return;
+      if(photo.data.length<=PHOTO_CHUNK){socket.emit('museum-photo',{photo,frame});return}
+      const total=Math.ceil(photo.data.length/PHOTO_CHUNK),id=Date.now()+'-'+(++photoTransferSequence);
+      const {data,...metadata}=photo;
+      for(let index=0;index<total;index++){
+        socket.emit('museum-photo',{
+          transfer:{id,index,total,chunk:data.slice(index*PHOTO_CHUNK,(index+1)*PHOTO_CHUNK)},
+          photo:index===0?metadata:undefined,frame:index===0?frame:undefined
+        });
+      }
+    }
+    function assemblePhotoPacket(packet){
+      if(!packet?.transfer)return packet;
+      const {id,index,total,chunk}=packet.transfer;
+      if(typeof id!=='string'||!Number.isInteger(index)||!Number.isInteger(total)||total<1||total>90||
+         index<0||index>=total||typeof chunk!=='string'||chunk.length>PHOTO_CHUNK)return null;
+      let entry=incomingPhotoTransfers.get(id);
+      if(!entry){
+        entry={parts:new Array(total),count:0,photo:null,frame:null};
+        incomingPhotoTransfers.set(id,entry);
+        setTimeout(()=>{if(incomingPhotoTransfers.get(id)===entry)incomingPhotoTransfers.delete(id)},90000);
+      }
+      if(entry.parts.length!==total)return null;
+      if(packet.photo){entry.photo=packet.photo;entry.frame=packet.frame}
+      if(entry.parts[index]===undefined){entry.parts[index]=chunk;entry.count++}
+      if(entry.count!==total||!entry.photo)return null;
+      incomingPhotoTransfers.delete(id);
+      return {photo:{...entry.photo,data:entry.parts.join('')},frame:entry.frame};
+    }
+async function importFiles(fileList,targetFrame=null){
+  if(!canEdit)return;
+  const files=[...fileList].filter(isPhotoFile);
+  const room=Math.max(0,MAX_PHOTOS-photoStore.size);
+  if(!room){toast('The photo studio is full. Remove a photo to add another.');return}
+  if(!files.length)return;
+  rememberUndo('photo import');const added=[];
+  for(const file of files.slice(0,room)){
+    const p=await prepareImage(file);if(!p)continue;
+    photoStore.set(p.id,p);added.push(p.id);
+    emitMuseumPhoto(p,null);
+    if(cloudReady)await uploadPhotoToCloud(p);
+  }
+  scheduleSave();renderPhotoGrid();
+  if(files.length>room)toast(`Only ${room} photos fit in the studio.`);
+  if(added.length)openPlacement(added,targetFrame);
+}
+    function openPhotoStudio(){if(!canEdit)return;renderPhotoGrid();$('#photoModal').classList.add('open')}
+    function renderPhotoGrid(){const grid=$('#photoGrid');grid.replaceChildren();$('#photoStats').textContent=`${photoStore.size} / ${MAX_PHOTOS} photos · ${cloudReady?'saved to cloud':'saved in this browser'}`;if(!photoStore.size){grid.innerHTML='<div class="empty-grid">Your gallery is waiting for its first memory.<br>Choose a folder or drop photos above.</div>';return}for(const p of photoStore.values()){const wrap=document.createElement('div'),tile=document.createElement('button'),remove=document.createElement('button');tile.className='photo-tile';tile.type='button';tile.innerHTML=`<img alt=""><span></span>${frameStore.get(p.frameId)?.favorite?'<b class="heartmark">♥</b>':''}`;tile.querySelector('img').src=p.data;tile.querySelector('span').textContent=p.name;tile.onclick=()=>openPlacement([p.id],p.frameId);remove.className='sub-btn';remove.textContent='Remove photo';remove.style.cssText='width:100%;padding:5px;font-size:10px';remove.onclick=()=>deletePhoto(p.id);wrap.append(tile,remove);grid.append(wrap)}}
+    function deletePhoto(id){
+      if(!canEdit||!photoStore.has(id))return;
+      rememberUndo('remove photo');
+      for(const f of frameStore.values())if(f.photoId===id){f.photoId=null;f.caption='';f.favorite=false;f.zoom=1;f.panX=0;f.panY=0;f.aspect=DEFAULT_FRAME_ASPECT;resizeFrame(f.id,f.aspect)}
+      deleteCloudPhoto(id);
+      photoStore.delete(id);applyAllFrameArt();scheduleSave();publishFrames();renderPhotoGrid();toast('Photo removed. You can undo this change.');
+    }
+
+    // === FRAMES AND LITTLE EDITS ===
+    function updateCropPreview(){const img=$('#framePreview');img.style.transform=`scale(${Number($('#frameZoom').value)})`;img.style.objectPosition=`${50+draftPanX*30}% ${50+draftPanY*30}%`;$('#zoomLabel').textContent=`${Number($('#frameZoom').value).toFixed(1)}×`}
+    function openFrameEditor(id){const frame=frameStore.get(id);if(!frame||!frame.active)return;if(!canEdit){const p=photoStore.get(frame.photoId);$('#viewTitle').textContent=p?.name||'A little memory';$('#viewPhoto').hidden=!p;if(p)$('#viewPhoto').src=p.data;$('#viewCaption').textContent=frame.caption||'';$('#viewModal').classList.add('open');return}frameBeingEdited=id;const photo=photoStore.get(frame.photoId);draftPanX=frame.panX||0;draftPanY=frame.panY||0;$('#frameRoom').textContent=roomNames[frame.room];$('#frameTitle').textContent=photo?.name||'A favorite moment';$('#frameCaption').value=frame.caption||'';$('#framePreview').src=photo?.data||'';$('#framePreview').style.background=photo?'transparent':'linear-gradient(135deg,#8a6471,#343047)';const select=$('#framePhotoSelect');select.replaceChildren(new Option('No photo',''));for(const p of photoStore.values())select.add(new Option(p.name,p.id));select.value=frame.photoId||'';$('#frameZoom').value=frame.zoom||1;updateCropPreview();$('#favoriteButton').innerHTML=frame.favorite?'♥ &nbsp; Favorite':'♡ &nbsp; Mark favorite';$('#frameModal').classList.add('open')}
+    $('#framePhotoSelect').addEventListener('change',e=>{const p=photoStore.get(e.target.value);$('#framePreview').src=p?.data||'';$('#frameTitle').textContent=p?.name||'A favorite moment'});
+    $('#frameZoom').oninput=updateCropPreview;$('#framePreview').addEventListener('pointerdown',e=>{previewDrag={x:e.clientX,y:e.clientY};$('#framePreview').setPointerCapture(e.pointerId)});$('#framePreview').addEventListener('pointermove',e=>{if(!previewDrag)return;draftPanX=THREE.MathUtils.clamp(draftPanX+(e.clientX-previewDrag.x)/120,-1,1);draftPanY=THREE.MathUtils.clamp(draftPanY+(e.clientY-previewDrag.y)/120,-1,1);previewDrag={x:e.clientX,y:e.clientY};updateCropPreview()});$('#framePreview').addEventListener('pointerup',()=>previewDrag=null);$('#framePreview').addEventListener('pointercancel',()=>previewDrag=null);
+    $('#favoriteButton').onclick=()=>{const f=frameStore.get(frameBeingEdited);if(!f)return;rememberUndo('favorite change');f.favorite=!f.favorite;$('#favoriteButton').innerHTML=f.favorite?'♥ &nbsp; Favorite':'♡ &nbsp; Mark favorite';applyFrameArt(f.id);socket?.emit('museum-favorite',{frameId:f.id,favorite:f.favorite});scheduleSave()};
+    $('#clearFrameButton').onclick=()=>{
+      const f=frameStore.get(frameBeingEdited);if(!f)return;
+      rememberUndo('photo placement');const p=photoStore.get(f.photoId);if(p)p.frameId=null;
+      f.photoId=null;f.caption='';f.aspect=DEFAULT_FRAME_ASPECT;resizeFrame(f.id,f.aspect);applyFrameArt(f.id);
+      $('#framePreview').src='';$('#framePhotoSelect').value='';
+      socket?.emit('museum-caption',{frameId:f.id,caption:'',photoId:null,aspect:f.aspect});
+      scheduleSave();publishFrames();
+    };
+    $('#saveFrameButton').onclick=()=>{
+      const f=frameStore.get(frameBeingEdited);if(!f)return;
+      rememberUndo('frame edit');const previous=f.photoId,photoId=$('#framePhotoSelect').value||null;
+      if(previous&&previous!==photoId){const oldPhoto=photoStore.get(previous);if(oldPhoto)oldPhoto.frameId=null}
+      f.photoId=photoId;f.caption=$('#frameCaption').value.trim();f.zoom=Number($('#frameZoom').value);f.panX=draftPanX;f.panY=draftPanY;
+      if(photoId){
+        const photo=photoStore.get(photoId);
+        if(photo){
+          if(photo.frameId&&photo.frameId!==f.id){
+            const oldId=photo.frameId,oldFrame=frameStore.get(oldId);
+            if(oldFrame){oldFrame.photoId=null;oldFrame.aspect=DEFAULT_FRAME_ASPECT;resizeFrame(oldId,oldFrame.aspect);applyFrameArt(oldId);socket?.emit('museum-caption',{frameId:oldId,caption:oldFrame.caption,photoId:null,zoom:oldFrame.zoom,aspect:oldFrame.aspect})}
+          }
+          photo.frameId=f.id;f.aspect=photo.width>0&&photo.height>0?photo.width/photo.height:DEFAULT_FRAME_ASPECT;
+        }
+      }else f.aspect=DEFAULT_FRAME_ASPECT;
+      resizeFrame(f.id,frameAspect(f));applyFrameArt(f.id);
+      socket?.emit('museum-caption',{frameId:f.id,caption:f.caption,photoId:f.photoId,zoom:f.zoom,panX:f.panX,panY:f.panY,aspect:f.aspect});
+      scheduleSave();publishFrames();$('#frameModal').classList.remove('open');toast('That little memory is saved.');
+    };
+    $('#choosePhotos').onclick=()=>$('#photoInput').click();$('#chooseFolder').onclick=()=>$('#folderInput').click();$('#photoInput').onchange=async e=>{await importFiles(e.target.files);e.target.value=''};$('#folderInput').onchange=async e=>{await importFiles(e.target.files);e.target.value=''};$('#frameZoom').oninput=()=>{$('#zoomLabel').textContent=`${Number($('#frameZoom').value).toFixed(1)}×`};
+    window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',async e=>{e.preventDefault();if(canEdit&&e.dataTransfer?.files?.length){const id=raycastFrame(e.clientX,e.clientY);await importFiles(e.dataTransfer.files,id);$('#photoModal').classList.remove('open')}});
+
+    // === CONNECTION: realtime relay plus optional persistent cloud storage ===
+    function connect(){
+  const localHost=['localhost','127.0.0.1'].includes(location.hostname);
+  const queryServer=new URLSearchParams(location.search).get('server')?.trim();
+  let url=queryServer||window.MUSEUM_SERVER_URL||localStorage.getItem('our-museum-server-url')||(localHost?'http://localhost:3000':/^\d+\.\d+\.\d+\.\d+$/.test(location.hostname)?location.protocol+'//'+location.hostname+':3000':'');
+  if(!url){url=prompt('Enter your Render server URL:','')?.trim().replace(/\/$/,'');if(url)localStorage.setItem('our-museum-server-url',url)}
+  if(!url||!window.io){setLive(false,'Multiplayer unavailable');$('#partnerLabel').textContent='Check the Socket.IO server URL';toast(cloudReady?'Working offline. Changes save on this device and cloud.':'Working offline. Changes save on this device.');return}
+  url=String(url).trim().replace(/\/$/,'');
+  socket?.disconnect();
+  socket=io(url,{transports:['websocket','polling'],reconnectionAttempts:Infinity,timeout:12000});
+  socket.on('connect',()=>{
+    lastConnectionError='';$('#liveLabel').removeAttribute('title');
+    setLive(false,'Joining…');
+    socket.emit('join-room',{roomId:'our-museum',code:$('#roomCode').value.trim(),role,name},result=>{
+      if(!result?.ok){isMuseumOwner=false;setEditor(false);setLive(false,'Could not join');$('#entryError').textContent=result?.error||'Could not join the room.';entryScreen.classList.remove('hidden');hud.classList.add('hud-hidden');socket.disconnect();return}
+      const members=Array.isArray(result.members)?result.members:[];
+      isMuseumOwner=result.editor===true;setEditor(true);setLive(true,'Connected');$('#entryError').textContent='';if(role==='her')celebrateBirthday('arrival');
+      $('#partnerLabel').textContent=members.length>1?'Together in the museum':'Waiting for your person';
+      if(members.length>1){if(isMuseumOwner)sendSnapshot();else socket.emit('museum-sync-request',{snapshot:true})}
+    });
+  });
+  socket.on('connect_error',error=>{
+    setLive(false,'Server unreachable');$('#liveLabel').title=`${url}/health · ${error?.message||'connection failed'}`;
+    $('#partnerLabel').textContent='Check server address, LAN access, or CORS';
+    const message=error?.message||'connection failed';
+    if(lastConnectionError!==message){lastConnectionError=message;toast(`Multiplayer server unavailable at ${url}`)}
+  });
+  socket.on('disconnect',reason=>{if(reason==='io client disconnect')return;setLive(false,'Reconnecting…');$('#liveLabel').title=`${url} · ${reason||'connection lost'}`});
+  socket.on('presence',members=>{
+    const other=members.find(m=>m.id!==socket.id);
+    for(const [id,a] of playerAvatars)if(id!==other?.id){scene.remove(a);playerAvatars.delete(id)}
+    if(other){
+      $('#partnerLabel').textContent=`${other.name} is here`;remoteId=other.id;
+      if(!playerAvatars.has(other.id)){const a=createAvatar(other.name,other.role);scene.add(a);playerAvatars.set(other.id,a);attachAvatarModel(a)}
+      
+    }else $('#partnerLabel').textContent='Waiting for your person';
+  });
+  socket.on('player-state',data=>{
+    const a=[...playerAvatars.values()][0];if(!a||!Array.isArray(data.position)||!data.position.every(Number.isFinite))return;
+    const d=a.userData;d.netPosition=new THREE.Vector3(...data.position);d.netRotation=Number(data.rotation)||0;
+    if(!d.receivedPosition){a.position.copy(d.netPosition);a.rotation.y=d.netRotation;d.receivedPosition=true}
+    d.walking=Boolean(data.walking);d.running=Boolean(data.running);d.sit=Boolean(data.sitting);d.jumpHeight=Math.max(0,Number(data.jumpHeight)||0);d.emote=data.emote||'';d.emoteUntil=Date.now()+450;
+  });
+  socket.on('museum-snapshot',receiveFrames);
+  socket.on('museum-state',receiveFrames);
+  socket.on('museum-frame-move',data=>{
+    const f=frameStore.get(data?.frameId),v=frameMeshes.get(data?.frameId);
+    if(f&&v&&Number.isFinite(data.positionZ)){f.positionZ=data.positionZ;v.root.position.z=data.positionZ;scheduleSave()}
+  });
+  socket.on('museum-sync-request',data=>{
+    if(!isMuseumOwner)return;if(data?.snapshot)sendSnapshot();
+    for(const id of data?.ids||[]){const p=photoStore.get(id);if(p)emitMuseumPhoto(p,frameStore.get(p.frameId))}
+  });
+  socket.on('museum-photo',data=>{
+    data=assemblePhotoPacket(data);if(!data)return;
+    if(!data?.photo?.id)return;
+    photoStore.set(data.photo.id,data.photo);
+    if(data.frame?.id){const f=frameStore.get(data.frame.id);if(f){f.photoId=data.photo.id;f.aspect=data.photo.width>0&&data.photo.height>0?data.photo.width/data.photo.height:Number(data.frame.aspect)||DEFAULT_FRAME_ASPECT;data.photo.frameId=f.id;resizeFrame(f.id,frameAspect(f))}}
+    applyAllFrameArt();scheduleSave();renderPhotoGrid();
+    if(cloudReady&&!cloudPhotoIds.has(data.photo.id))uploadPhotoToCloud(data.photo).then(scheduleSave);
+  });
+  socket.on('museum-caption',data=>{
+    const f=frameStore.get(data?.frameId);if(!f)return;
+    for(const key of ['caption','photoId','zoom','panX','panY','aspect'])if(data[key]!==undefined)f[key]=data[key];
+    resizeFrame(f.id,frameAspect(f));applyFrameArt(f.id);scheduleSave();
+  });
+  socket.on('museum-favorite',data=>{const f=frameStore.get(data?.frameId);if(f){f.favorite=Boolean(data.favorite);applyFrameArt(f.id);scheduleSave()}});
+  socket.on('bench-state',data=>{
+    if(data?.accepted){savedState.benchAccepted=true;celebrate(false)}
+    else if(data?.sitting&&data.role==='her'&&!savedState.benchAccepted){questionOpen=true;noCount=data.noCount||0;$('#questionModal').classList.add('open');updateQuestionButtons()}
+    else if(Number.isFinite(data?.noCount)){noCount=data.noCount;updateQuestionButtons()}
+  });
+  socket.on('proposal-state',data=>{if(data?.active){const p=[...playerAvatars.values()][0];if(p){p.userData.emote='propose';p.userData.emoteUntil=Date.now()+11000}playProposal(false,data.by||'him')}});
+  socket.on('emote',handleRemoteEmote);
+  socket.on('birthday-celebration',data=>{if(data?.stage==='arrival')showBirthday('arrival');else if(data?.stage==='finale'){/* The gift opens only when this visitor chooses it. */}});
+  socket.on('finale-door',data=>{if(typeof data?.open==='boolean')setFinaleDoor(data.open,false)});
+  // Gift unwrapping is a personal interaction. Never open another visitor's note remotely.
+  socket.on('finale-reset',resetFinale);
+  socket.on('birthday-gift',()=>{});
+  socket.on('heart-trigger',data=>{const v=frameMeshes.get(data?.frameId);if(v)burst(v.root.getWorldPosition(new THREE.Vector3()),'heart',10)});
+  socket.on('relay-error',data=>toast(data?.message||'A change could not be shared.'));
+}
+
+    function setLive(ok,label){$('#liveDot').className='dot '+(ok?'online':'offline');$('#liveLabel').textContent=label}
+
+    function join(){
+  name=($('#visitorName').value.trim()||(selectedRole==='him'?'Nithish':'Bhavya')).slice(0,32);role=selectedRole;
+      isMuseumOwner=false;setEditor(true);
+  if(!scene){initScene();loadLocal().then(loadCloudState).then(connect)}
+  else{
+    socket?.disconnect();
+    if(localPlayer)scene.remove(localPlayer);
+    for(const a of playerAvatars.values())scene.remove(a);playerAvatars.clear();
+    localPlayer=createAvatar(name,role,true);scene.add(localPlayer);localPlayer.position.set(role==='him'?-.55:.55,0,11);localVelocity.set(0,0);attachAvatarModel(localPlayer);
+    loadCloudState().then(connect);
+  }
+  entryScreen.classList.add('hidden');hud.classList.remove('hud-hidden');document.body.focus();
+  if(role==='her')celebrateBirthday('arrival');
+}
+
+
+    $('#entryForm').addEventListener('submit',e=>{e.preventDefault();$('#entryError').textContent='';join()});document.querySelectorAll('.role-option').forEach(btn=>btn.onclick=()=>{selectedRole=btn.dataset.role;document.querySelectorAll('.role-option').forEach(x=>x.classList.toggle('selected',x===btn));$('#visitorName').value=selectedRole==='him'?'Nithish':'Bhavya'});
+
+    // === WANDERING AND MOBILE CONTROLS ===
+    function setPreview(value){previewMode=value;hud.classList.toggle('hud-hidden',previewMode);$('#exitPreview').style.display=previewMode?'block':'none';toast(previewMode?'Just the museum. Tap Exit preview when you’re ready.':'Welcome back.')}
+    $('#photosButton').onclick=openPhotoStudio;$('#arrangeButton').onclick=openFrameManager;$('#cameraButton').onclick=toggleCamera;$('#previewButton').onclick=()=>setPreview(!previewMode);$('#exitPreview').onclick=()=>setPreview(false);
+    document.querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>$( '#'+btn.dataset.close).classList.remove('open'));
+    window.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();undoLast();return}if(e.code==='Escape'){if(previewMode)setPreview(false);document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));return}if(e.code==='KeyC'){toggleCamera();return}if(e.code==='KeyE'){interact();return}if(e.code==='KeyP'){playProposal(true);return}if(e.code==='KeyI'){openPhotoStudio();return}if(e.code==='KeyV'){setPreview(!previewMode);return}if(e.code==='Space'){jump();e.preventDefault();return}if(e.code.startsWith('Arrow')||e.code.startsWith('Key')||e.code==='ShiftLeft'){keys.add(e.code);e.preventDefault()}if(e.code==='Digit1')triggerEmote('wave');if(e.code==='Digit2')triggerEmote('dance');if(e.code==='Digit3')triggerEmote('laugh');if(e.code==='Digit4')triggerEmote('hug');if(e.code==='Digit5')triggerEmote('love');if(e.code==='Digit6')triggerEmote('hands')});window.addEventListener('keyup',e=>keys.delete(e.code));
+    // One pointer path handles mouse and touch. The joystick owns its own pointer.
+    canvas.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      if(pointerDown)return;
+      const hit=arrangeMode?raycastFrame(e.clientX,e.clientY):null;
+      if(hit)movingFrame=hit;
+      pointerDown={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,id:e.pointerId,
+        look:e.pointerType!=='touch'||e.clientX>innerWidth*.38};
+      canvas.setPointerCapture?.(e.pointerId);
+    });
+    canvas.addEventListener('pointermove',e=>{
+      if(!pointerDown||pointerDown.id!==e.pointerId)return;
+      const dx=e.clientX-pointerDown.x,dy=e.clientY-pointerDown.y;
+      if(canEdit&&movingFrame){
+        pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;
+        raycaster.setFromCamera(pointer,camera);
+        const view=frameMeshes.get(movingFrame),x=view.side*(ROOM_WIDTH/2-.24);
+        const plane=new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(1,0,0),new THREE.Vector3(x,2.5,0));
+        const hitPoint=raycaster.ray.intersectPlane(plane,new THREE.Vector3());
+        if(hitPoint){
+          const center=roomCenterZ(view.room),others=[...frameStore.values()].filter(f=>f.active&&f.room===view.room&&f.side===view.side&&f.id!==movingFrame);
+          const next=THREE.MathUtils.clamp(hitPoint.z,center-8,center+8);
+          if(others.every(f=>Math.abs(f.positionZ-next)>2.5))view.root.position.z=next;
+        }
+      }else if(pointerDown.look){
+        const touch=e.pointerType==='touch';
+        cameraYaw-=dx*(touch ? .005 : .004);
+        cameraPitch=THREE.MathUtils.clamp(cameraPitch+(cameraThirdPerson?dy:-dy)*(touch ? .004 : .003),cameraThirdPerson?-.18:-1.15,cameraThirdPerson ? .55 : 1.15);
+      }
+      pointerDown.x=e.clientX;pointerDown.y=e.clientY;
+    });
+    canvas.addEventListener('pointerup',e=>{
+      if(!pointerDown||pointerDown.id!==e.pointerId)return;
+      const tap=Math.hypot(e.clientX-pointerDown.startX,e.clientY-pointerDown.startY)<8;
+      pointerDown=null;
+      if(movingFrame){
+        rememberUndo('frame move');const f=frameStore.get(movingFrame),view=frameMeshes.get(movingFrame);
+        f.positionZ=view.root.position.z;scheduleSave();
+        socket?.emit('museum-frame-move',{frameId:movingFrame,positionZ:f.positionZ});
+        movingFrame=null;toast('Frame placement saved.');return;
+      }
+      if(!tap)return;
+      if(nearbyBirthdayGift&&raycastBirthdayGift(e.clientX,e.clientY)){
+        if(finaleGiftOpened)openBirthdayMessage();else openBirthdayGift(true);return;
+      }
+      const id=raycastFrame(e.clientX,e.clientY);if(id)openFrameEditor(id);
+    });
+    canvas.addEventListener('pointercancel',()=>{
+      if(movingFrame){const f=frameStore.get(movingFrame),view=frameMeshes.get(movingFrame);if(f&&view)view.root.position.z=f.positionZ}
+      movingFrame=null;pointerDown=null;
+    });
+    function raycastBirthdayGift(x,y){
+      if(!finaleGiftHit||currentRoom!==4)return false;
+      pointer.x=x/innerWidth*2-1;pointer.y=-(y/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);
+      return raycaster.intersectObject(finaleGiftHit,false).length>0;
+    }
+    function raycastFrame(x,y){pointer.x=x/innerWidth*2-1;pointer.y=-(y/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects([...frameMeshes.entries()].filter(([id])=>frameStore.get(id)?.active).map(([,f])=>f.target),false);return hits[0]?.object.userData.frameId||null}
+    $('#joystick').addEventListener('pointerdown',e=>{e.preventDefault();joyTouchId=e.pointerId;$('#joystick').setPointerCapture(e.pointerId);moveJoy(e)});$('#joystick').addEventListener('pointermove',e=>{if(e.pointerId===joyTouchId)moveJoy(e)});function moveJoy(e){const rect=$('#joystick').getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=42,scale=Math.min(1,max/(len||1));$('#joyKnob').style.transform=`translate(${dx*scale}px,${dy*scale}px)`;joyVector={x:dx/max*scale,y:-dy/max*scale,run:len>34}}$('#joystick').addEventListener('pointerup',e=>{if(e.pointerId===joyTouchId){joyTouchId=null;joyVector={x:0,y:0};$('#joyKnob').style.transform=''}});$('#joystick').addEventListener('pointercancel',()=>{joyTouchId=null;joyVector={x:0,y:0};$('#joyKnob').style.transform=''});
+    $('#jumpButton').onclick=jump;
+    function jump(){if(!localPlayer||!entryScreen.classList.contains('hidden')||questionOpen||document.querySelector('.modal.open')||sitting)return;const d=localPlayer.userData;if(d.jumpHeight>.02||d.jumpVelocity>0)return;d.jumpVelocity=4.8}
+    function placeAtBench(bench,x,z){const c=Math.cos(bench.yaw),n=Math.sin(bench.yaw);localPlayer.position.set(bench.x+c*x+n*z,0,bench.z-n*x+c*z)}
+    $('#interactPrompt').onclick=interact;function interact(){
+  if(!localPlayer)return;
+  if(nearbyBirthdayGift){if(finaleGiftOpened)openBirthdayMessage();else openBirthdayGift(true);return}
+  if(nearbyFinaleDoor){setFinaleDoor(!finaleDoorOpen,true);return}
+  if(!nearbyBench&&!sitting)return;
+  const bench=sitting?sittingBench:nearbyBench;
+  sitting=!sitting;
+  if(sitting){
+    sittingBench=bench;
+    placeAtBench(bench,role==='him'?-.45:.45,.08);localPlayer.rotation.y=bench.yaw;localVelocity.set(0,0);localPlayer.userData.jumpHeight=0;localPlayer.userData.jumpVelocity=0;
+    if(bench.room===4&&role==='her'&&!savedState.benchAccepted){questionOpen=true;noCount=0;$('#questionModal').classList.add('open');socket?.emit('bench-state',{sitting:true,role,noCount})}
+    else toast('There is room for two. ♥');
+  }else{
+    placeAtBench(bench,role==='him'?-.45:.45,1.05);localPlayer.rotation.y=bench.yaw;sittingBench=null;questionOpen=false;$('#questionModal').classList.remove('open');
+  }
+  updateCurrentRoom();
+  socket?.emit('player-state',{position:localPlayer.position.toArray(),rotation:localPlayer.rotation.y,walking:false,sitting,emote:'',jumpHeight:0});
+}
+    function updateQuestionButtons(){const copy=['No 😢','Are you sure?','Really? 🥺','Okay fine 😤','Click Yes already! 💕','I’m not letting you say no 💍','The ring is already bought 😌','Bhavya… please? 🥹'];$('#noButton').textContent=copy[Math.min(noCount,copy.length-1)];$('#noButton').style.transform=`scale(${Math.max(.58,1-noCount*.055)})`;$('#yesButton').style.transform=`scale(${Math.min(2.45,1+noCount*.15)})`;$('#yesButton').style.background=`linear-gradient(120deg,#ffd9bd,#${noCount>3?'df7394':'e989a7'})`}
+    $('#noButton').onclick=()=>{noCount++;updateQuestionButtons();socket?.emit('bench-state',{sitting:true,role,noCount})};$('#yesButton').onclick=()=>{questionOpen=false;$('#questionModal').classList.remove('open');savedState.benchAccepted=true;scheduleSave();celebrate(true);socket?.emit('bench-state',{accepted:true,role})};
+
+    function celebrate(showModal=true){savedState.benchAccepted=true;burst(localPlayer.position.clone().add(new THREE.Vector3(0,2,0)),'heart',110);if(showModal)$('#celebrateModal').classList.add('open');toast('She said yes. ♥')}
+    $('#proposeButton').onclick=()=>playProposal(true);
+    function facePartner(source,target){
+      const dx=target.position.x-source.position.x,dz=target.position.z-source.position.z;
+      if(Math.hypot(dx,dz)>.001)source.rotation.y=Math.atan2(dx,dz);
+    }
+    function playProposal(emit,proposerRole=role){
+      if(!localPlayer||proposalUntil>Date.now())return;
+      const partner=[...playerAvatars.values()][0];
+      proposalUntil=Date.now()+11000;cinematicUntil=Date.now()+8000;
+      const proposer=emit?localPlayer:(partner||localPlayer);
+      if(partner)facePartner(proposer,emit?partner:localPlayer);
+      proposer.userData.emote='propose';proposer.userData.emoteUntil=Date.now()+11000;
+      if(emit)currentEmote='propose';
+      else if(role!==proposerRole){localPlayer.userData.emote='happy';localPlayer.userData.emoteUntil=Date.now()+11000}
+      cameraThirdPerson=true;
+      if(emit)socket?.emit('proposal-state',{active:true,by:role});
+      $('#proposalTitle').textContent=proposerRole==='him'?'Forever starts today.':'A little forever moment.';
+      $('#proposalMessage').replaceChildren(document.createTextNode(coupleNames[0].toUpperCase()+' ♥ '+coupleNames[1].toUpperCase()),document.createElement('br'),document.createTextNode('My favorite story is the one we keep writing together.'));
+      makeProposalProps(proposer);
+      burst(proposer.position.clone().add(new THREE.Vector3(0,1.7,0)),'heart',95);
+      setTimeout(()=>$('#proposalModal').classList.add('open'),7600);
+      setTimeout(()=>{if(emit){currentEmote='';if(localPlayer)localPlayer.userData.emote=''}else if(partner)partner.userData.emote=''},10500);
+      toast('A little forever moment is happening…');
+    }
+    function disposeProposalProps(group){
+      group.removeFromParent();const geometries=new Set(),materials=new Set();
+      group.traverse(n=>{if(n.geometry)geometries.add(n.geometry);if(n.material)materials.add(n.material)});
+      geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());
+    }
+    function makeProposalProps(avatar){
+      const old=scene.userData.proposalProps;if(old)disposeProposalProps(old.group);
+      const group=new THREE.Group(),boxGroup=new THREE.Group();
+      group.visible=false;scene.add(group);group.add(boxGroup);
+      const velvet=makeMat('#712d48',.48,.12),gold=makeMat('#e2b86e',.28,.65);
+      box(boxGroup,.16,.065,.12,velvet,0,.035,0);
+      box(boxGroup,.14,.012,.10,gold,0,.069,0);
+      const lid=new THREE.Group();lid.position.set(0,.07,-.06);lid.rotation.x=-1.12;boxGroup.add(lid);
+      box(lid,.165,.025,.125,velvet,0,0,.06);
+      box(lid,.14,.012,.10,gold,0,-.015,.06);
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(.027,.008,10,24),gold);
+      ring.position.set(0,.091,.015);boxGroup.add(ring);
+      // The rose rests alongside the box, with its stem along the palm.
+      const stem=new THREE.Mesh(new THREE.CylinderGeometry(.006,.008,.25,8),makeMat('#597355'));
+      stem.rotation.x=Math.PI/2;stem.position.set(-.105,.035,.07);group.add(stem);
+      const bloom=new THREE.Group();bloom.position.set(-.105,.035,.20);group.add(bloom);
+      const core=new THREE.Mesh(new THREE.SphereGeometry(.044,12,10),makeMat('#b73f68'));bloom.add(core);
+      for(let i=0;i<7;i++){
+        const a=i*Math.PI*2/7,petal=new THREE.Mesh(new THREE.SphereGeometry(.032,10,8),makeMat(i%2?'#e57899':'#ca5077'));
+        petal.scale.set(.75,1,.70);petal.position.set(Math.cos(a)*.032,Math.sin(a)*.032,0);bloom.add(petal);
+      }
+      scene.userData.proposalProps={group,avatar};
+      setTimeout(()=>{
+        if(scene?.userData.proposalProps?.group===group){disposeProposalProps(group);scene.userData.proposalProps=null}
+
+      },11000);
+    }
+    function updateProposalProps(){
+      const props=scene?.userData.proposalProps;if(!props)return;
+      const {group,avatar}=props,d=avatar.userData,hand=d.bones?.righthand,frame=d.handFrames?.right;
+      let wrist,normal,fingers;
+      if(hand&&frame){
+        const q=hand.getWorldQuaternion(new THREE.Quaternion());
+        wrist=hand.getWorldPosition(new THREE.Vector3());
+        normal=frame.palm.clone().applyQuaternion(q).normalize();
+        fingers=frame.fingers.clone().applyQuaternion(q).normalize();
+      }else if(hand){
+        wrist=hand.getWorldPosition(new THREE.Vector3());
+        normal=new THREE.Vector3(0,1,0);fingers=new THREE.Vector3(0,0,1).applyQuaternion(avatar.getWorldQuaternion(new THREE.Quaternion()));
+      }else{
+        const arm=d.armPivots?.find(a=>a.side===-1);
+        if(!arm)return;
+        wrist=arm.elbow.localToWorld(new THREE.Vector3(0,-.32,.015));
+        normal=new THREE.Vector3(0,1,0);fingers=new THREE.Vector3(0,0,1).applyQuaternion(avatar.getWorldQuaternion(new THREE.Quaternion()));
+      }
+      const basis=palmBasis(normal,fingers);if(!basis)return;
+      group.position.copy(wrist).addScaledVector(fingers,.048).addScaledVector(normal,.018);
+      group.quaternion.copy(basis);group.visible=true;
+    }
+    function setHugButtonState(state){
+      const button=$('[data-emote="hug"]'),label=button?.querySelector('small');if(!button||!label)return;
+      const copy={idle:['Hug','Hug'],incoming:['Accept','Accept hug'],waiting:['Waiting','Waiting for hug acceptance']};
+      const [text,title]=copy[state]||copy.idle;label.textContent=text;button.title=title;button.setAttribute('aria-label',title);
+    }
+    function clearHugRequest(){
+      clearTimeout(hugRequestTimer);hugRequestTimer=0;hugRequestUntil=0;hugRequestState='idle';
+      if(localPlayer)localPlayer.userData.hugRequestUntil=0;
+      const partner=[...playerAvatars.values()][0];if(partner)partner.userData.hugRequestUntil=0;
+      setHugButtonState('idle');
+    }
+    function setHugRequestState(state){
+      clearTimeout(hugRequestTimer);hugRequestState=state;hugRequestUntil=Date.now()+HUG_REQUEST_TIMEOUT;
+      if(localPlayer)localPlayer.userData.hugRequestUntil=hugRequestUntil;
+      setHugButtonState(state);const expires=hugRequestUntil;
+      hugRequestTimer=setTimeout(()=>{if(hugRequestUntil===expires){const expiredState=hugRequestState;clearHugRequest();if(expiredState==='waiting')toast('The hug request expired.') }},HUG_REQUEST_TIMEOUT);
+    }
+    function beginHug(){
+      const partner=[...playerAvatars.values()][0];if(!localPlayer||!partner)return false;
+      const dx=partner.position.x-localPlayer.position.x,dz=partner.position.z-localPlayer.position.z,distance=Math.hypot(dx,dz);
+      if(distance>HUG_RANGE||localPlayer.userData.jumpHeight>.05||partner.userData.jumpHeight>.05||sitting||partner.userData.sit){clearHugRequest();toast('Stand close together before hugging.');return false}
+      if(localPlayer.userData.hugActive)return true;
+      const direction=distance>.001?new THREE.Vector3(dx/distance,0,dz/distance):new THREE.Vector3(0,0,role==='him'?1:-1);
+      const midpoint=new THREE.Vector3((localPlayer.position.x+partner.position.x)/2,0,(localPlayer.position.z+partner.position.z)/2);
+      const localTarget=midpoint.clone().addScaledVector(direction,-HUG_SPACING/2);
+      const partnerTarget=midpoint.clone().addScaledVector(direction,HUG_SPACING/2);
+      const sideways=new THREE.Vector3(direction.z,0,-direction.x),offset=role==='him'?.065:-.065;
+      localTarget.addScaledVector(sideways,offset);partnerTarget.addScaledVector(sideways,-offset);
+      const now=Date.now(),localYaw=Math.atan2(direction.x,direction.z),partnerYaw=Math.atan2(-direction.x,-direction.z);
+      [[localPlayer,partner,localTarget,localYaw],[partner,localPlayer,partnerTarget,partnerYaw]].forEach(([avatar,other,target,yaw])=>{
+        const d=avatar.userData;d.hugOriginPosition=avatar.position.clone();d.hugOriginRotation=avatar.rotation.y;
+        d.hugPartner=other;d.hugStartedAt=now;
+        d.hugTargetPosition=target;d.hugTargetRotation=yaw;d.hugUntil=now+HUG_DURATION;d.hugActive=true;
+        d.emote='hug';d.emoteUntil=d.hugUntil;d.hugRequestUntil=0;
+      });
+      clearHugRequest();currentEmote='hug';localPlayer.userData.emote='hug';localPlayer.userData.emoteUntil=now+HUG_DURATION;
+      localVelocity.set(0,0);sitting=false;sittingBench=null;
+      socket?.emit('player-state',{position:localPlayer.position.toArray(),rotation:localPlayer.rotation.y,walking:false,running:false,sitting:false,emote:'hug',jumpHeight:localPlayer.userData.jumpHeight||0});
+      toast('A hug, together. ♥');return true;
+    }
+    function handleRemoteEmote(data){
+      const partner=[...playerAvatars.values()][0];if(!data?.emote)return;
+      if(data.emote==='hug'){
+        const distance=partner&&localPlayer?Math.hypot(partner.position.x-localPlayer.position.x,partner.position.z-localPlayer.position.z):Infinity;
+        if(data.action==='accept'){
+          if(hugRequestState==='waiting'&&hugRequestUntil>Date.now())beginHug();
+          return;
+        }
+        if(data.action==='cancel'){
+          if(hugRequestState==='incoming')clearHugRequest();
+          return;
+        }
+        if(data.action==='request'||!data.action){
+          if(!partner||distance>HUG_RANGE){if(hugRequestState==='waiting')clearHugRequest();toast('Move closer together before accepting a hug.');return}
+          partner.userData.hugRequestUntil=Date.now()+HUG_REQUEST_TIMEOUT;
+          if(hugRequestState==='waiting'&&hugRequestUntil>Date.now()){
+            if(beginHug())socket?.emit('emote',{emote:'hug',action:'accept'});
+            return;
+          }
+          setHugRequestState('incoming');toast(`${partner.userData.name||'Your person'} wants a hug — tap Hug to accept.`);
+        }
+        return;
+      }
+      if(partner){partner.userData.emote=data.emote;partner.userData.emoteUntil=Date.now()+5000;burst(partner.position.clone().add(new THREE.Vector3(0,1.7,0)),data.emote==='love'?'heart':'sparkle',18)}
+    }
+    function triggerHug(){
+      const partner=[...playerAvatars.values()][0];if(!partner){toast('Waiting for your person to join.');return}
+      const distance=Math.hypot(partner.position.x-localPlayer.position.x,partner.position.z-localPlayer.position.z);
+      if(distance>HUG_RANGE){toast('Move closer together to hug.');return}
+      if(hugRequestState==='incoming'&&hugRequestUntil>Date.now()){
+        if(beginHug())socket?.emit('emote',{emote:'hug',action:'accept'});
+        return;
+      }
+      if(hugRequestState==='waiting'&&hugRequestUntil>Date.now()){
+        socket?.emit('emote',{emote:'hug',action:'cancel'});clearHugRequest();toast('Hug request cancelled.');return;
+      }
+      setHugRequestState('waiting');socket?.emit('emote',{emote:'hug',action:'request'});
+      toast('Hug request sent — waiting for acceptance.');
+    }
+    function triggerEmote(emote){if(!localPlayer)return;if(emote==='hug'){triggerHug();return}currentEmote=emote;localPlayer.userData.emote=emote;localPlayer.userData.emoteUntil=Date.now()+5000;socket?.emit('emote',{emote});if(emote==='love')burst(localPlayer.position.clone().add(new THREE.Vector3(0,1.7,0)),'heart',24);toast(emote==='love'?'Love sent your way. ♥':emote==='hands'?'Hand in hand. ♥':`${emote[0].toUpperCase()+emote.slice(1)} together ♥`)}
+    document.querySelectorAll('[data-emote]').forEach(b=>b.onclick=()=>triggerEmote(b.dataset.emote));
+
+    // === HEARTS, ROSE PETALS, AND A LITTLE CELEBRATION ===
+    function burst(origin,type='heart',count=24){for(let i=0;i<count;i++){const mat=new THREE.MeshBasicMaterial({color:type==='heart'?['#ff97b2','#ffd4d2','#f7d18e'][i%3]:'#f2b5c2',transparent:true,opacity:.96,depthWrite:false});const shape=type==='heart'?new THREE.Shape():null;let mesh;if(shape){shape.moveTo(0,.16);shape.bezierCurveTo(-.3,.4,-.62,.1,0,-.45);shape.bezierCurveTo(.62,.1,.3,.4,0,.16);mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),mat);mesh.scale.setScalar(.13+Math.random()*.12)}else{mesh=new THREE.Mesh(new THREE.SphereGeometry(.07+Math.random()*.08,7,6),mat);mesh.scale.set(1,.45,.28)}mesh.position.copy(origin);mesh.userData={burst:true,life:2.4+Math.random()*2,velocity:new THREE.Vector3((Math.random()-.5)*2,1+Math.random()*2,(Math.random()-.5)*2)};scene.add(mesh);setTimeout(()=>{if(mesh.parent)scene.remove(mesh);mat.dispose()},4800)}}
+    setInterval(()=>{if(!localPlayer||!frameMeshes.size)return;for(const [id,view] of frameMeshes){const f=frameStore.get(id);if(!f?.favorite||role!=='her')continue;const p=view.root.getWorldPosition(new THREE.Vector3());const last=favoriteCooldown.get(id)||0;if(localPlayer.position.distanceTo(p)<2.15&&Date.now()-last>2200){favoriteCooldown.set(id,Date.now());burst(p,'heart',8);socket?.emit('heart-trigger',{frameId:id})}}for(const obj of scene.children){if(obj.userData.burst){obj.position.addScaledVector(obj.userData.velocity,.025);obj.userData.velocity.y-=.009;obj.material.opacity=Math.max(0,obj.material.opacity-.008);obj.scale.multiplyScalar(.998)}}},35);
+    function applyRoomNames(names){
+      if(!Array.isArray(names))return;
+      for(let i=0;i<5;i++){
+        const name=typeof names[i]==='string'?names[i].trim().slice(0,32):'';
+        if(!name)continue;
+        roomNames[i]=name;
+        const plaque=roomPlaques[i];if(plaque){
+          const label=i===0&&name==='Grand Entrance Hall'?museumTitle.toUpperCase():name.toUpperCase();
+          plaque.material.map.dispose();plaque.material.map=makeTextTexture(label,82,'#f4dfb4');plaque.material.needsUpdate=true;
+        }
+      }
+      if(currentRoom>=0)$('#roomLabel').textContent=roomNames[currentRoom].toUpperCase();
+    }
+    $('#manageRoom').insertAdjacentHTML('afterend','<div class="field"><label for="roomNameEdit">Room name</label><input id="roomNameEdit" maxlength="32"><button class="sub-btn" id="saveRoomName">Save room name</button></div>');
+function applyCoupleNames(names){
+  if(!Array.isArray(names)||names.length!==2)return;
+  const clean=names.map(n=>typeof n==='string'?n.trim().slice(0,24):'');
+  if(clean.some(n=>!n))return;
+  coupleNames=clean;museumTitle=`${clean[0]} ❤️ ${clean[1]}`;
+  $('#museumTitleDisplay').textContent=museumTitle;
+  document.title=`OUR MUSEUM · ${clean[0]} & ${clean[1]}`;
+  if(roomNames[0]==='Grand Entrance Hall'&&roomPlaques[0]){
+    roomPlaques[0].material.map.dispose();
+    roomPlaques[0].material.map=makeTextTexture(museumTitle.toUpperCase(),82,'#f4dfb4');
+    roomPlaques[0].material.needsUpdate=true;
+  }
+  redrawBirthdayBoard?.();
+}
+
+function showBirthday(stage='arrival'){
+  if(!scene||!localPlayer)return;
+  const finale=stage==='finale';
+  const banner=document.createElement('div');banner.className='birthday-banner';
+  banner.textContent=finale?`Happy Birthday, ${coupleNames[1]} ❤️`:`Welcome, ${coupleNames[1]}! 🎉`;
+  if(finale){document.querySelectorAll('.birthday-banner').forEach(n=>n.remove());document.body.append(banner);setTimeout(()=>banner.remove(),3000)}
+  const partner=[...playerAvatars.values()][0];
+  const origin=role==='her'?localPlayer.position:(partner?.position||localPlayer.position);
+  const pieces=[],geometry=new THREE.PlaneGeometry(.075,.12),colors=['#f8bbd0','#f6d18a','#c6a9e6','#ffe9bc','#d997ae'];
+  const launchers=finale&&finaleGiftPosition
+    ?[-1,1].map(side=>({side,position:new THREE.Vector3(side*2.35,.55,finaleGiftPosition.z+.4)}))
+    :[{side:1,position:origin.clone().add(new THREE.Vector3(1.1,1.1,0))}];
+  const pieceCount=finale?(innerWidth<700?26:48):(innerWidth<700?45:85);
+  for(const launcher of launchers)for(let i=0;i<pieceCount;i++){
+    const mat=new THREE.MeshBasicMaterial({color:colors[i%colors.length],side:THREE.DoubleSide,transparent:true});
+    const mesh=new THREE.Mesh(geometry,mat),side=launcher.side;
+    mesh.position.copy(launcher.position);
+    mesh.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);scene.add(mesh);
+    const velocity=finale
+      ?new THREE.Vector3(side*(.6+Math.random()*1.3),2.6+Math.random()*2.2,1.2+Math.random()*1.8)
+      :new THREE.Vector3(-side*(.3+Math.random()*1.8),2+Math.random()*3,(Math.random()-.5)*2);
+    pieces.push({mesh,velocity,spin:Math.random()*5});
+  }
+  const start=performance.now();let last=start;
+  function fall(now){
+    const dt=Math.min((now-last)/1000,.05);last=now;const age=(now-start)/1000;
+    for(const p of pieces){p.velocity.y-=3.8*dt;p.velocity.multiplyScalar(1-dt*.22);p.mesh.position.addScaledVector(p.velocity,dt);p.mesh.rotation.x+=p.spin*dt;p.mesh.rotation.y+=dt*3;p.mesh.material.opacity=Math.max(0,Math.min(1,4-age))}
+    if(age<4)requestAnimationFrame(fall);
+    else{for(const p of pieces){scene.remove(p.mesh);p.mesh.material.dispose()}geometry.dispose()}
+  }
+  requestAnimationFrame(fall);
+  if(finale)spawnFinalePetals();
+}
+
+function spawnFinalePetals(){
+  if(!finaleGiftPosition)return;
+  finalePetalGeometry=new THREE.PlaneGeometry(.09,.16);
+  const colors=['#ffd2df','#f7a9c1','#ffe4b2','#f4c9e8'];
+  const count=innerWidth<700?24:48;
+  for(let i=0;i<count;i++){
+    const material=new THREE.MeshBasicMaterial({color:colors[i%colors.length],side:THREE.DoubleSide,transparent:true,opacity:.9,depthWrite:false});
+    const mesh=new THREE.Mesh(finalePetalGeometry,material);
+    mesh.position.set((Math.random()-.5)*6,.8+Math.random()*2.8,finaleGiftPosition.z-1+Math.random()*3.8);
+    mesh.rotation.set(Math.random()*Math.PI,Math.random()*Math.PI,Math.random()*Math.PI);
+    mesh.userData.float={age:0,life:5+Math.random()*2,rise:.12+Math.random()*.2,sway:Math.random()*2,phase:Math.random()*Math.PI*2};
+    scene.add(mesh);finalePetals.push(mesh);
+  }
+}
+function updateFinalePetals(dt){
+  for(let i=finalePetals.length-1;i>=0;i--){
+    const mesh=finalePetals[i],float=mesh.userData.float;float.age+=dt;
+    mesh.position.y+=float.rise*dt;mesh.position.x+=Math.sin(float.phase+float.age*float.sway)*dt*.18;
+    mesh.rotation.x+=dt*.7;mesh.rotation.y+=dt*1.1;mesh.material.opacity=Math.max(0,.9*(1-float.age/float.life));
+    if(float.age>=float.life){scene.remove(mesh);mesh.material.dispose();finalePetals.splice(i,1)}
+  }
+  if(!finalePetals.length&&finalePetalGeometry){finalePetalGeometry.dispose();finalePetalGeometry=null}
+}
+function resetFinale(){
+  finaleDoorOpen=false;finaleDoorProgress=0;finaleDoorOpenedAt=0;
+  finaleGiftOpened=false;finaleGiftOpenedAt=0;birthdayMessageAutoShownAt=0;finaleCelebrationShown=false;
+  for(const leaf of finaleDoorLeaves)leaf.pivot.rotation.y=0;
+  if(finaleStage)finaleStage.visible=true;
+  if(finaleGiftWrap){finaleGiftWrap.visible=true;for(const panel of finaleGiftWrap.children){panel.rotation.y=0;panel.scale.set(1,1,1)}}
+  for(const entry of finaleLights)entry.light.intensity=0;
+  $('#birthdayMessageModal').classList.remove('open');document.querySelectorAll('.birthday-banner').forEach(n=>n.remove());
+  updateCurrentRoom();
+}
+function setFinaleDoor(open,broadcast=false){
+  if(!scene||!finaleDoorLeaves.length||finaleDoorOpen===open)return false;
+  finaleDoorOpen=open;finaleDoorOpenedAt=Date.now();
+  if(open&&finaleStage)finaleStage.visible=true;
+  if(broadcast){if(socket?.connected)socket.emit('finale-door',{open,openedAt:Date.now()});else toast('Door changed on this device. Multiplayer is offline.')}
+  updateCurrentRoom();return true;
+}
+function openBirthdayMessage(){
+  if(!finaleGiftOpened)return;
+  document.querySelectorAll('.birthday-banner').forEach(n=>n.remove());
+  birthdayMessageAutoShownAt=Date.now();
+  $('#birthdayMessageModal').classList.add('open');
+  $('.birthday-message-card').scrollTop=0;
+}
+function openBirthdayGift(broadcast=false,openedAt=Date.now()){
+  if(currentRoom!==4||finaleGiftOpened)return false;
+  finaleGiftOpened=true;
+  finaleGiftOpenedAt=Number.isFinite(openedAt)?Math.min(Date.now(),Math.max(0,openedAt)):Date.now();
+  if(finaleGiftWrap)finaleGiftWrap.visible=true;
+  if(broadcast){
+    if(socket?.connected)socket.emit('birthday-gift',{open:true,openedAt:finaleGiftOpenedAt});
+    else toast('The gift opened on this device. Multiplayer is offline.');
+  }
+  if(!finaleCelebrationShown){
+    finaleCelebrationShown=true;cinematicFocus=new THREE.Vector3(0,1.9,(finaleGiftPosition?.z??finaleDoorPosition.z)-.25);
+    cinematicUntil=Date.now()+8000;cameraThirdPerson=true;showBirthday('finale');
+  }
+  updateCurrentRoom();return true;
+}
+function updateFinaleDoor(dt){
+  const target=finaleDoorOpen?1:0,step=dt/1.25;
+  finaleDoorProgress=target>finaleDoorProgress?Math.min(target,finaleDoorProgress+step):Math.max(target,finaleDoorProgress-step);
+  const eased=finaleDoorProgress*finaleDoorProgress*(3-2*finaleDoorProgress);
+  for(const leaf of finaleDoorLeaves)leaf.pivot.rotation.y=-leaf.side*1.35*eased;
+  for(const entry of finaleLights)entry.light.intensity=entry.intensity*eased;
+}
+function updateFinaleGift(){
+  if(!finaleGiftOpened||!finaleGiftWrap)return;
+  const progress=THREE.MathUtils.clamp((Date.now()-finaleGiftOpenedAt)/1450,0,1);
+  const eased=progress*progress*(3-2*progress);
+  for(const panel of finaleGiftWrap.children){panel.rotation.y=panel.userData.side*1.48*eased;panel.scale.x=1-.72*eased}
+  if(progress>=1)finaleGiftWrap.visible=false;
+  if(!birthdayMessageAutoShownAt&&Date.now()>=finaleGiftOpenedAt+3300){
+    birthdayMessageAutoShownAt=Date.now();openBirthdayMessage();
+  }
+}
+
+function celebrateBirthday(stage){
+  if(stage!=='arrival'||role!=='her')return;
+  if(!birthdaySeen.has(stage)&&scene&&localPlayer){
+    birthdaySeen.add(stage);showBirthday(stage);$('#herWelcomeModal').classList.add('open');
+  }
+  if(socket?.connected&&birthdaySeen.has(stage)&&!birthdayArrivalAnnounced){
+    birthdayArrivalAnnounced=true;socket.emit('birthday-celebration',{stage});
+  }
+}
+
+function installPersonalControls(){
+  const placement=document.createElement('section');placement.className='modal';placement.id='placementModal';placement.setAttribute('role','dialog');
+  placement.innerHTML='<div class="modal-card"><div class="modal-head"><div><div class="eyebrow">Choose your wall</div><h2 class="modal-title">Place photos</h2></div><button class="close-btn" id="closePlacement" aria-label="Close">×</button></div><p class="modal-sub">Pick a room and frame. Frames adapt to portrait, square, and landscape photos; the full photo is shown by default.</p><div id="placeThumbs" class="place-thumbs"></div><p id="placeFilename"></p><div class="field"><label for="placeRoom">Room</label><select id="placeRoom"></select></div><div class="field"><label for="placeFrame">Frame</label><select id="placeFrame"></select></div><div class="field"><label for="placeCaption">Optional caption</label><input id="placeCaption" maxlength="120" placeholder="Leave blank for no caption"></div><div class="editor-actions"><button class="sub-btn" id="skipPlacement">Skip photo</button><button class="primary" id="placeConfirm">Place photo</button></div></div>';
+  document.body.append(placement);
+  $('#closePlacement').onclick=()=>placement.classList.remove('open');
+  $('#placeRoom').onchange=()=>refreshPlaceFrames();
+  $('#placeFrame').onchange=updatePlaceButton;
+  $('#placeConfirm').onclick=placeSelectedPhoto;
+  $('#skipPlacement').onclick=()=>{placementQueue=placementQueue.filter(id=>id!==placementSelected);if(!placementQueue.length){placement.classList.remove('open');return}placementSelected=placementQueue[0];renderPlacement()};
+  const title=document.createElement('section');title.className='modal';title.id='titleModal';title.setAttribute('role','dialog');
+  title.innerHTML='<div class="modal-card"><div class="modal-head"><h2 class="modal-title">Museum title</h2><button class="close-btn" id="closeTitle" aria-label="Close">×</button></div><div class="field"><label for="firstNameEdit">First name</label><input id="firstNameEdit" maxlength="24"></div><div class="field"><label for="secondNameEdit">Second name</label><input id="secondNameEdit" maxlength="24"></div><button class="primary" id="saveTitle">Save title</button></div>';
+  document.body.append(title);
+  $('#editMuseumTitle').onclick=()=>{if(!canEdit)return;$('#firstNameEdit').value=coupleNames[0];$('#secondNameEdit').value=coupleNames[1];title.classList.add('open')};
+  $('#closeTitle').onclick=()=>title.classList.remove('open');
+  $('#saveTitle').onclick=()=>{if(!canEdit)return;const names=[$('#firstNameEdit').value,$('#secondNameEdit').value];if(names.some(n=>!n.trim()))return;applyCoupleNames(names);scheduleSave();publishFrames();title.classList.remove('open');toast('Museum title saved.')};
+}
+    let coupleNames=['Nithish','Bhavya'];
+    installPersonalControls();
+    $('#manageRoom').onchange=()=>{renderFrameManager();$('#roomNameEdit').value=roomNames[Number($('#manageRoom').value)]};
+    $('#manageWall').onchange=renderFrameManager;
+    $('#saveRoomName').onclick=()=>{
+      if(!canEdit)return;const i=Number($('#manageRoom').value),name=$('#roomNameEdit').value.trim();if(!name)return;
+      const names=[...roomNames];names[i]=name;applyRoomNames(names);scheduleSave();publishFrames();
+      $('#manageRoom').options[i].textContent=roomNames[i];toast('Room name saved.');
+    };
+    $('#addFrame').onclick=addFrame;$('#moveFrames').onclick=()=>{if(!canEdit)return;arrangeMode=!arrangeMode;$('#manageModal').classList.remove('open');toast(arrangeMode?'Drag frames along their walls. Open Frames to finish.':'Frame layout saved.')};
+    window.addEventListener('resize',onResize);window.addEventListener('beforeunload',()=>socket?.disconnect());
+  </script>
+</body>
+</html>
