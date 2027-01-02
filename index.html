@@ -60,6 +60,8 @@
     .jump-button{bottom:66px;right:12px;width:40px;height:40px}.mobile-look-hint{display:none}
   }
   @media(prefers-reduced-motion:reduce){.welcome-seal,.birthday-banner,.interact-prompt.gift-prompt{animation:none}}
+  .fullscreen-mobile{display:none}
+  @media(max-width:700px),(pointer:coarse){.fullscreen-mobile{display:inline-flex}}
   </style>
 </head>
 <body>
@@ -86,6 +88,7 @@
       <div class="top-actions">
         <button class="tool-btn" data-editor hidden id="photosButton"><span class="icon">▧</span><span class="label">Add photos</span></button>
         <button class="tool-btn" data-editor hidden id="arrangeButton"><span class="icon">⠿</span><span class="label">Frames</span></button>
+        <button class="tool-btn fullscreen-mobile" id="fullscreenButton" type="button" aria-label="Enter fullscreen" title="Enter fullscreen"><span class="icon">⛶</span><span class="label">Fullscreen</span></button>
         <button class="tool-btn" id="previewButton"><span class="icon">◉</span><span class="label">Preview</span></button>
         <button class="tool-btn" id="cameraButton"><span class="icon">◌</span><span class="label">Camera</span></button>
         <button class="tool-btn accent" id="proposeButton"><span class="icon">💍</span><span class="label">Ring</span></button>
@@ -101,7 +104,7 @@
     <div class="action-dock"><button class="dock-btn" data-emote="wave" title="Wave">✋<small>Wave</small></button><button class="dock-btn" data-emote="dance" title="Dance">♫<small>Dance</small></button><button class="dock-btn" data-emote="laugh" title="Laugh">😄<small>Laugh</small></button><button class="dock-btn" data-emote="hug" title="Hug">♡<small>Hug</small></button><button class="dock-btn" data-emote="love" title="Love">❤️<small>Love</small></button><button class="dock-btn" data-emote="hands" title="Hold hands">🤝<small>Hands</small></button></div>
   </main>
   <input type="file" id="photoInput" hidden multiple accept="image/*"><input type="file" id="folderInput" hidden multiple webkitdirectory directory accept="image/*">
-  <section class="modal" id="photoModal" aria-modal="true" role="dialog" aria-labelledby="photoModalTitle"><div class="modal-card"><div class="modal-head"><div><div class="eyebrow">Make it yours</div><h2 class="modal-title" id="photoModalTitle">Photo studio</h2><div class="modal-sub">Your changes save on both devices while you’re together.</div></div><button class="close-btn" data-close="photoModal" aria-label="Close">×</button></div><div class="dropzone" id="dropzone"><b>Drop photos here</b><br><span>Up to 35 photos · resized on your device · JPG, PNG, WebP</span><div class="editor-actions" style="justify-content:center"><button class="sub-btn" id="choosePhotos">Choose photos</button><button class="sub-btn" id="chooseFolder">Choose a folder</button></div></div><div class="stats" id="photoStats">0 / 35 photos</div><div class="photo-grid" id="photoGrid"></div></div></section>
+  <section class="modal" id="photoModal" aria-modal="true" role="dialog" aria-labelledby="photoModalTitle"><div class="modal-card"><div class="modal-head"><div><div class="eyebrow">Make it yours</div><h2 class="modal-title" id="photoModalTitle">Photo studio</h2><div class="modal-sub">Your changes save on both devices while you’re together.</div></div><button class="close-btn" data-close="photoModal" aria-label="Close">×</button></div><div class="dropzone" id="dropzone"><b>Drop photos here</b><br><span>Up to 200 photos · resized on your device · JPG, PNG, WebP</span><div class="editor-actions" style="justify-content:center"><button class="sub-btn" id="choosePhotos">Choose photos</button><button class="sub-btn" id="chooseFolder">Choose a folder</button></div></div><div class="stats" id="photoStats">0 / 200 photos</div><div class="photo-grid" id="photoGrid"></div></div></section>
   <section class="modal" id="manageModal" role="dialog" aria-modal="true"><div class="modal-card"><div class="modal-head"><div><div class="eyebrow">Gallery layout</div><h2 class="modal-title">Manage frames</h2></div><button class="close-btn" data-close="manageModal">×</button></div><div class="field"><label for="manageRoom">Room</label><select id="manageRoom"></select></div><div class="field"><label for="manageWall">Wall for new frame</label><select id="manageWall"><option value="-1">Left wall</option><option value="1">Right wall</option></select></div><div id="manageList"></div><div class="editor-actions"><button class="sub-btn" id="addFrame" type="button">+ Add frame to this wall</button><button class="sub-btn" id="moveFrames" type="button">Move frames</button></div><p class="modal-sub">Frames adapt to each photo’s shape, up to 2.1 m wide or 1.95 m tall. Remove a frame here; its photo stays in the studio.</p></div></section>
   <section class="modal" id="viewModal" role="dialog" aria-modal="true"><div class="modal-card"><div class="modal-head"><h2 class="modal-title" id="viewTitle">A little memory</h2><button class="close-btn" data-close="viewModal">×</button></div><img id="viewPhoto" alt="Memory photo" style="width:100%;max-height:55vh;object-fit:contain"><p id="viewCaption" class="modal-sub"></p></div></section>
   <section class="modal" id="frameModal" aria-modal="true" role="dialog" aria-labelledby="frameTitle"><div class="modal-card"><div class="modal-head"><div><div class="eyebrow" id="frameRoom">A favorite moment</div><h2 class="modal-title" id="frameTitle">Frame details</h2><div class="modal-sub">Choose a photo, optionally add a caption, crop it, or mark it as a favorite.</div></div><button class="close-btn" data-close="frameModal" aria-label="Close">×</button></div><div class="editor-row"><img class="preview-art" id="framePreview" alt="Photo preview"><div><div class="field"><label for="framePhotoSelect">Photo in this frame</label><select id="framePhotoSelect"><option value="">Choose a photo…</option></select></div><div class="field"><label for="frameCaption">Optional caption</label><textarea id="frameCaption" maxlength="120" placeholder="Leave blank for no caption"></textarea></div></div></div><div class="field"><label for="frameZoom">Zoom <span id="zoomLabel">1×</span></label><input id="frameZoom" type="range" min="1" max="3" step=".05" value="1"></div><div class="editor-actions"><button class="sub-btn" id="favoriteButton">♡ &nbsp; Mark favorite</button><button class="sub-btn" id="clearFrameButton">Remove photo</button><button class="sub-btn delete" id="saveFrameButton">Save changes</button></div></div></section>
@@ -135,7 +138,7 @@
     let birthdayArrivalAnnounced=false;
     let redrawBirthdayBoard=null;
     const roomPlaques=[];
-    const ROOM_LENGTH = 22, ROOM_WIDTH = 18, ROOM_HEIGHT = 6, PASSAGE_WIDTH = 6, PASSAGE_HEIGHT = 3.4, MAX_PHOTOS = 35, MAX_FRAMES_PER_WALL = 6;
+    const ROOM_LENGTH = 22, ROOM_WIDTH = 18, ROOM_HEIGHT = 6, PASSAGE_WIDTH = 6, PASSAGE_HEIGHT = 3.4, MAX_PHOTOS = 200, MAX_FRAMES_PER_WALL = 6;
     const PLAYER_COLLISION_RADIUS=.38,ROOM_WALL_DEPTH=.34;
     const DEFAULT_FRAME_ASPECT=4/3,MAX_FRAME_WIDTH=2.55,MAX_FRAME_HEIGHT=2.30;
     const photoStore = new Map();
@@ -155,8 +158,8 @@
     const frameRefreshPosition = new THREE.Vector3(999,999,999);
     const keys = new Set();
     const clock = new THREE.Clock();
-    let scene, camera, renderer, localPlayer, remoteId = null, socket = null, role = 'him', name = 'Nithish';
-    let canEdit=false,isMuseumOwner=false; const localVelocity=new THREE.Vector2();
+    let scene, camera, renderer, localPlayer, remoteId = null, socket = null, role = 'him', name = 'Nithish', roomMembers = [], cloudStateLoaded = false;
+    let canEdit=false,isMuseumOwner=false,roomStateChangedDuringCloudLoad=false; const localVelocity=new THREE.Vector2();
     let cameraThirdPerson = true, previewMode = false, arrangeMode = false, movingFrame = null, currentRoom = -1, frameBeingEdited = null, selectedRole = 'him';
     let draftPanX = 0, draftPanY = 0, previewDrag = null;
     let cameraYaw = Math.PI, cameraPitch = .12, pointerDown = null, lookTouchId = null, joyTouchId = null, joyVector = {x:0,y:0};
@@ -1277,34 +1280,47 @@ async function loadCloudState(){
     toast('Cloud storage is not configured; photos only save on this device.');
     return;
   }
+  $('#saveLabel').textContent='Loading cloud gallery…';
   try{
-    const localPhotos=[...photoStore.values()],previouslySynced=new Set(savedState.cloudPhotoIds||[]);
+    const localPhotos=[...photoStore.values()],initialPhotoIds=new Set(localPhotos.map(photo=>photo.id)),previouslySynced=new Set(savedState.cloudPhotoIds||[]);
     const result=await callMuseumCloud('load'),remotePhotos=Array.isArray(result.photos)?result.photos:[];
-    const loadedPhotos=await Promise.all(remotePhotos.map(async remote=>{
-      if(!remote.signedUrl)throw new Error(`Supabase did not provide a download link for ${remote.name||remote.id}.`);
-      const response=await fetch(remote.signedUrl);
-      if(!response.ok)throw new Error(`Could not download ${remote.name||remote.id} (${response.status}).`);
-      const photo={...remote,data:await readBlobAsDataUrl(await response.blob())};
-      delete photo.signedUrl;
-      return photo;
-    }));
+    const loadedPhotos=new Array(remotePhotos.length);let nextRemotePhoto=0;
+    async function loadNextRemotePhoto(){
+      while(nextRemotePhoto<remotePhotos.length){
+        const index=nextRemotePhoto++,remote=remotePhotos[index];
+        if(photoStore.has(remote.id)){loadedPhotos[index]=photoStore.get(remote.id);continue}
+        if(!remote.signedUrl)throw new Error(`Supabase did not provide a download link for ${remote.name||remote.id}.`);
+        const response=await fetch(remote.signedUrl);
+        if(!response.ok)throw new Error(`Could not download ${remote.name||remote.id} (${response.status}).`);
+        const photo={...remote,data:await readBlobAsDataUrl(await response.blob())};
+        delete photo.signedUrl;
+        loadedPhotos[index]=photo;
+      }
+    }
+    await Promise.all(Array.from({length:Math.min(5,remotePhotos.length)},()=>loadNextRemotePhoto()));
     cloudPhotoIds=new Set(loadedPhotos.map(photo=>photo.id));
     const pendingLocalPhotos=result.state
       ?localPhotos.filter(photo=>!cloudPhotoIds.has(photo.id)&&!previouslySynced.has(photo.id))
       :localPhotos;
+    const incomingDuringLoad=[...photoStore.values()].filter(photo=>!initialPhotoIds.has(photo.id));
     photoStore.clear();
     for(const photo of loadedPhotos)photoStore.set(photo.id,photo);
     for(const photo of pendingLocalPhotos)photoStore.set(photo.id,photo);
-    if(result.state){
+    for(const photo of incomingDuringLoad)photoStore.set(photo.id,photo);
+    if(result.state&&!roomStateChangedDuringCloudLoad){
       if(result.state.roomNames)applyRoomNames(result.state.roomNames);
       if(result.state.coupleNames)applyCoupleNames(result.state.coupleNames);
       if(result.state.frames)applyFrameSet(result.state.frames);
       if(result.state.benchAccepted!==undefined)savedState.benchAccepted=Boolean(result.state.benchAccepted);
     }
+    for(const photo of photoStore.values())photo.frameId=null;
+    for(const frame of frameStore.values())if(frame.active&&frame.photoId&&photoStore.has(frame.photoId))photoStore.get(frame.photoId).frameId=frame.id;
     cloudReady=true;setFrameVisibility();applyAllFrameArt();renderPhotoGrid();
-    for(const photo of pendingLocalPhotos)await uploadPhotoToCloud(photo);
     scheduleSave();
     toast(result.state?'Your cloud-saved museum is ready.':'Cloud photo storage is ready.');
+    const incomingUploads=incomingDuringLoad.filter(photo=>!cloudPhotoIds.has(photo.id)&&(!result.state||!previouslySynced.has(photo.id)));
+    const pendingUploads=[...pendingLocalPhotos,...incomingUploads];
+    for(const photo of pendingUploads)uploadPhotoToCloud(photo).then(uploaded=>{if(uploaded)scheduleSave()});
   }catch(error){
     cloudReady=false;console.error('Cloud gallery could not be loaded',error);
     $('#saveLabel').textContent='Saved here · cloud unavailable';
@@ -1376,11 +1392,23 @@ function setEditor(value){
   canEdit=Boolean(value);
   $('#editMuseumTitle').disabled=!canEdit;
   document.querySelectorAll('[data-editor]').forEach(el=>el.hidden=!canEdit);
-  if(!canEdit){arrangeMode=false;movingFrame=null;$('#manageModal').classList.remove('open');$('#photoModal').classList.remove('open');$('#frameModal').classList.remove('open');$('#placementModal')?.classList.remove('open');$('#titleModal')?.classList.remove('open')}
+  if(!canEdit){setArrangeMode(false);movingFrame=null;$('#manageModal').classList.remove('open');$('#photoModal').classList.remove('open');$('#frameModal').classList.remove('open');$('#placementModal')?.classList.remove('open');$('#titleModal')?.classList.remove('open')}
+}
+function setArrangeMode(enabled){
+  arrangeMode=Boolean(enabled)&&canEdit;
+  const button=$('#arrangeButton');
+  button.querySelector('.icon').textContent=arrangeMode?'✓':'⠿';
+  button.querySelector('.label').textContent=arrangeMode?'Finish moving':'Frames';
+  button.title=arrangeMode?'Finish moving frames':'Manage frames';
+  button.setAttribute('aria-pressed',String(arrangeMode));
 }
 function sendSnapshot(){
   if(!socket?.connected||!isMuseumOwner)return;
   socket.emit('museum-snapshot',{roomNames:[...roomNames],coupleNames:[...coupleNames],frames:[...frameStore.values()],photos:[...photoStore.values()].map(({id})=>({id}))});
+}
+function synchronizeRoomState(){
+  if(!cloudStateLoaded||!socket?.connected||roomMembers.length<2||!isMuseumOwner)return;
+  sendSnapshot();
 }
 function publishFrames(){
   if(!canEdit)return;
@@ -1388,6 +1416,7 @@ function publishFrames(){
 }
 function receiveFrames(data){
   if(!data)return;
+  if(!cloudStateLoaded)roomStateChangedDuringCloudLoad=true;
   if(data.roomNames)applyRoomNames(data.roomNames);
   if(data.coupleNames)applyCoupleNames(data.coupleNames);
   if(Array.isArray(data.photos)){const keep=new Set(data.photos.map(p=>typeof p==='string'?p:p.id));for(const id of photoStore.keys())if(!keep.has(id))photoStore.delete(id)}
@@ -1685,16 +1714,16 @@ async function importFiles(fileList,targetFrame=null){
   if(!url||!window.io){setLive(false,'Multiplayer unavailable');$('#partnerLabel').textContent='Check the Socket.IO server URL';toast(cloudReady?'Working offline. Changes save on this device and cloud.':'Working offline. Changes save on this device.');return}
   url=String(url).trim().replace(/\/$/,'');
   socket?.disconnect();
-  socket=io(url,{transports:['websocket','polling'],reconnectionAttempts:Infinity,timeout:12000});
+  socket=io(url,{transports:['websocket','polling'],tryAllTransports:true,reconnectionAttempts:Infinity,reconnectionDelay:500,reconnectionDelayMax:5000,randomizationFactor:.5,timeout:10000});
   socket.on('connect',()=>{
     lastConnectionError='';$('#liveLabel').removeAttribute('title');
     setLive(false,'Joining…');
     socket.emit('join-room',{roomId:'our-museum',code:$('#roomCode').value.trim(),role,name},result=>{
       if(!result?.ok){isMuseumOwner=false;setEditor(false);setLive(false,'Could not join');$('#entryError').textContent=result?.error||'Could not join the room.';entryScreen.classList.remove('hidden');hud.classList.add('hud-hidden');socket.disconnect();return}
       const members=Array.isArray(result.members)?result.members:[];
-      isMuseumOwner=result.editor===true;setEditor(true);setLive(true,'Connected');$('#entryError').textContent='';if(role==='her')celebrateBirthday('arrival');
+      roomMembers=members;isMuseumOwner=result.editor===true;setEditor(cloudStateLoaded);setLive(true,'Connected');$('#entryError').textContent='';if(role==='her')celebrateBirthday('arrival');
       $('#partnerLabel').textContent=members.length>1?'Together in the museum':'Waiting for your person';
-      if(members.length>1){if(isMuseumOwner)sendSnapshot();else socket.emit('museum-sync-request',{snapshot:true})}
+      synchronizeRoomState();
     });
   });
   socket.on('connect_error',error=>{
@@ -1705,13 +1734,15 @@ async function importFiles(fileList,targetFrame=null){
   });
   socket.on('disconnect',reason=>{if(reason==='io client disconnect')return;setLive(false,'Reconnecting…');$('#liveLabel').title=`${url} · ${reason||'connection lost'}`});
   socket.on('presence',members=>{
-    const other=members.find(m=>m.id!==socket.id);
+    roomMembers=Array.isArray(members)?members:[];
+    const other=roomMembers.find(m=>m.id!==socket.id);
     for(const [id,a] of playerAvatars)if(id!==other?.id){scene.remove(a);playerAvatars.delete(id)}
     if(other){
       $('#partnerLabel').textContent=`${other.name} is here`;remoteId=other.id;
       if(!playerAvatars.has(other.id)){const a=createAvatar(other.name,other.role);scene.add(a);playerAvatars.set(other.id,a);attachAvatarModel(a)}
       
     }else $('#partnerLabel').textContent='Waiting for your person';
+    synchronizeRoomState();
   });
   socket.on('player-state',data=>{
     const a=[...playerAvatars.values()][0];if(!a||!Array.isArray(data.position)||!data.position.every(Number.isFinite))return;
@@ -1723,10 +1754,10 @@ async function importFiles(fileList,targetFrame=null){
   socket.on('museum-state',receiveFrames);
   socket.on('museum-frame-move',data=>{
     const f=frameStore.get(data?.frameId),v=frameMeshes.get(data?.frameId);
-    if(f&&v&&Number.isFinite(data.positionZ)){f.positionZ=data.positionZ;v.root.position.z=data.positionZ;scheduleSave()}
+    if(f&&v&&Number.isFinite(data.positionZ)){if(!cloudStateLoaded)roomStateChangedDuringCloudLoad=true;f.positionZ=data.positionZ;v.root.position.z=data.positionZ;scheduleSave()}
   });
   socket.on('museum-sync-request',data=>{
-    if(!isMuseumOwner)return;if(data?.snapshot)sendSnapshot();
+    if(!isMuseumOwner||!cloudStateLoaded)return;if(data?.snapshot)sendSnapshot();
     for(const id of data?.ids||[]){const p=photoStore.get(id);if(p)emitMuseumPhoto(p,frameStore.get(p.frameId))}
   });
   socket.on('museum-photo',data=>{
@@ -1739,11 +1770,13 @@ async function importFiles(fileList,targetFrame=null){
   });
   socket.on('museum-caption',data=>{
     const f=frameStore.get(data?.frameId);if(!f)return;
+    if(!cloudStateLoaded)roomStateChangedDuringCloudLoad=true;
     for(const key of ['caption','photoId','zoom','panX','panY','aspect'])if(data[key]!==undefined)f[key]=data[key];
     resizeFrame(f.id,frameAspect(f));applyFrameArt(f.id);scheduleSave();
   });
-  socket.on('museum-favorite',data=>{const f=frameStore.get(data?.frameId);if(f){f.favorite=Boolean(data.favorite);applyFrameArt(f.id);scheduleSave()}});
+  socket.on('museum-favorite',data=>{const f=frameStore.get(data?.frameId);if(f){if(!cloudStateLoaded)roomStateChangedDuringCloudLoad=true;f.favorite=Boolean(data.favorite);applyFrameArt(f.id);scheduleSave()}});
   socket.on('bench-state',data=>{
+    if(!cloudStateLoaded)roomStateChangedDuringCloudLoad=true;
     if(data?.accepted){savedState.benchAccepted=true;celebrate(false)}
     else if(data?.sitting&&data.role==='her'&&!savedState.benchAccepted){questionOpen=true;noCount=data.noCount||0;$('#questionModal').classList.add('open');updateQuestionButtons()}
     else if(Number.isFinite(data?.noCount)){noCount=data.noCount;updateQuestionButtons()}
@@ -1761,19 +1794,21 @@ async function importFiles(fileList,targetFrame=null){
 
     function setLive(ok,label){$('#liveDot').className='dot '+(ok?'online':'offline');$('#liveLabel').textContent=label}
 
-    function join(){
+    async function join(){
   name=($('#visitorName').value.trim()||(selectedRole==='him'?'Nithish':'Bhavya')).slice(0,32);role=selectedRole;
-      isMuseumOwner=false;setEditor(true);
-  if(!scene){initScene();loadLocal().then(loadCloudState).then(connect)}
+      isMuseumOwner=false;roomMembers=[];cloudStateLoaded=false;roomStateChangedDuringCloudLoad=false;setEditor(false);
+  if(!scene){initScene();connect();await loadLocal()}
   else{
     socket?.disconnect();
     if(localPlayer)scene.remove(localPlayer);
     for(const a of playerAvatars.values())scene.remove(a);playerAvatars.clear();
     localPlayer=createAvatar(name,role,true);scene.add(localPlayer);localPlayer.position.set(role==='him'?-.55:.55,0,11);localVelocity.set(0,0);attachAvatarModel(localPlayer);
-    loadCloudState().then(connect);
+    connect();
   }
   entryScreen.classList.add('hidden');hud.classList.remove('hud-hidden');document.body.focus();
   if(role==='her')celebrateBirthday('arrival');
+  await loadCloudState();
+  cloudStateLoaded=true;setEditor(true);synchronizeRoomState();
 }
 
 
@@ -1781,7 +1816,30 @@ async function importFiles(fileList,targetFrame=null){
 
     // === WANDERING AND MOBILE CONTROLS ===
     function setPreview(value){previewMode=value;hud.classList.toggle('hud-hidden',previewMode);$('#exitPreview').style.display=previewMode?'block':'none';toast(previewMode?'Just the museum. Tap Exit preview when you’re ready.':'Welcome back.')}
-    $('#photosButton').onclick=openPhotoStudio;$('#arrangeButton').onclick=openFrameManager;$('#cameraButton').onclick=toggleCamera;$('#previewButton').onclick=()=>setPreview(!previewMode);$('#exitPreview').onclick=()=>setPreview(false);
+    function updateFullscreenButton(){
+      const active=Boolean(document.fullscreenElement||document.webkitFullscreenElement),button=$('#fullscreenButton');
+      button.querySelector('.icon').textContent=active?'×':'⛶';
+      button.querySelector('.label').textContent=active?'Exit fullscreen':'Fullscreen';
+      button.title=active?'Exit fullscreen':'Enter fullscreen';
+      button.setAttribute('aria-label',button.title);
+    }
+    async function toggleFullscreen(){
+      const active=Boolean(document.fullscreenElement||document.webkitFullscreenElement);
+      try{
+        if(active){
+          const exit=document.exitFullscreen||document.webkitExitFullscreen;
+          if(!exit){toast('Fullscreen is unavailable in this browser.');return}
+          await exit.call(document);
+        }else{
+          const enter=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;
+          if(!enter){toast('Fullscreen is unavailable in this browser.');return}
+          await enter.call(document.documentElement);
+        }
+      }catch(error){console.warn('Fullscreen toggle failed',error);toast('This browser did not allow fullscreen.')}
+    }
+    document.addEventListener('fullscreenchange',updateFullscreenButton);document.addEventListener('webkitfullscreenchange',updateFullscreenButton);
+    $('#fullscreenButton').onclick=toggleFullscreen;
+    $('#photosButton').onclick=openPhotoStudio;$('#arrangeButton').onclick=()=>{if(arrangeMode){setArrangeMode(false);toast('Frame layout saved.')}else openFrameManager()};$('#cameraButton').onclick=toggleCamera;$('#previewButton').onclick=()=>setPreview(!previewMode);$('#exitPreview').onclick=()=>setPreview(false);
     document.querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>$( '#'+btn.dataset.close).classList.remove('open'));
     window.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();undoLast();return}if(e.code==='Escape'){if(previewMode)setPreview(false);document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));return}if(e.code==='KeyC'){toggleCamera();return}if(e.code==='KeyE'){interact();return}if(e.code==='KeyP'){playProposal(true);return}if(e.code==='KeyI'){openPhotoStudio();return}if(e.code==='KeyV'){setPreview(!previewMode);return}if(e.code==='Space'){jump();e.preventDefault();return}if(e.code.startsWith('Arrow')||e.code.startsWith('Key')||e.code==='ShiftLeft'){keys.add(e.code);e.preventDefault()}if(e.code==='Digit1')triggerEmote('wave');if(e.code==='Digit2')triggerEmote('dance');if(e.code==='Digit3')triggerEmote('laugh');if(e.code==='Digit4')triggerEmote('hug');if(e.code==='Digit5')triggerEmote('love');if(e.code==='Digit6')triggerEmote('hands')});window.addEventListener('keyup',e=>keys.delete(e.code));
     // One pointer path handles mouse and touch. The joystick owns its own pointer.
@@ -2208,7 +2266,7 @@ function installPersonalControls(){
       const names=[...roomNames];names[i]=name;applyRoomNames(names);scheduleSave();publishFrames();
       $('#manageRoom').options[i].textContent=roomNames[i];toast('Room name saved.');
     };
-    $('#addFrame').onclick=addFrame;$('#moveFrames').onclick=()=>{if(!canEdit)return;arrangeMode=!arrangeMode;$('#manageModal').classList.remove('open');toast(arrangeMode?'Drag frames along their walls. Open Frames to finish.':'Frame layout saved.')};
+    $('#addFrame').onclick=addFrame;$('#moveFrames').onclick=()=>{if(!canEdit)return;setArrangeMode(!arrangeMode);$('#manageModal').classList.remove('open');toast(arrangeMode?'Drag frames along their walls. Tap Finish moving when done.':'Frame layout saved.')};
     window.addEventListener('resize',onResize);window.addEventListener('beforeunload',()=>socket?.disconnect());
   </script>
 </body>
