@@ -136,6 +136,7 @@
     let redrawBirthdayBoard=null;
     const roomPlaques=[];
     const ROOM_LENGTH = 22, ROOM_WIDTH = 18, ROOM_HEIGHT = 6, PASSAGE_WIDTH = 6, PASSAGE_HEIGHT = 3.4, MAX_PHOTOS = 35, MAX_FRAMES_PER_WALL = 6;
+    const PLAYER_COLLISION_RADIUS=.38,ROOM_WALL_DEPTH=.34;
     const DEFAULT_FRAME_ASPECT=4/3,MAX_FRAME_WIDTH=2.55,MAX_FRAME_HEIGHT=2.30;
     const photoStore = new Map();
     const frameStore = new Map();
@@ -172,6 +173,24 @@
     function seededRandom(seed){let x=Math.sin(seed*127.1+311.7)*43758.5453;return x-Math.floor(x)}
     function toast(message){const stack=$('#toastStack');if(!stack)return;const node=document.createElement('div');node.className='toast';node.textContent=message;stack.append(node);setTimeout(()=>node.remove(),3400)}
     function roomCenterZ(i){return 2-i*ROOM_LENGTH}
+    function resolveRoomWallCollision(previousX,previousZ,nextX,nextZ){
+      const passageLimit=PASSAGE_WIDTH/2-PLAYER_COLLISION_RADIUS;
+      const wallClearance=ROOM_WALL_DEPTH/2+PLAYER_COLLISION_RADIUS;
+      let x=nextX,z=nextZ;
+      for(let room=0;room<4;room++){
+        const wallZ=roomCenterZ(room)+ROOM_LENGTH/2;
+        const pathTouchesWall=Math.min(previousZ,z)<=wallZ+wallClearance&&Math.max(previousZ,z)>=wallZ-wallClearance;
+        if(pathTouchesWall){
+          if(previousX<=passageLimit&&x>passageLimit)x=passageLimit;
+          else if(previousX>=-passageLimit&&x< -passageLimit)x=-passageLimit;
+        }
+        if(Math.abs(x)>passageLimit){
+          if(previousZ>=wallZ+wallClearance&&z<wallZ+wallClearance)z=wallZ+wallClearance;
+          else if(previousZ<=wallZ-wallClearance&&z>wallZ-wallClearance)z=wallZ-wallClearance;
+        }
+      }
+      return{x,z};
+    }
     function makeMat(color,roughness=.86,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
     function box(parent,w,h,d,mat,x,y,z,opts={}){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=opts.cast??true;m.receiveShadow=opts.receive??true;parent.add(m);return m}
     function capsule(parent,r,l,mat,x,y,z){let geometry;if(THREE.CapsuleGeometry)geometry=new THREE.CapsuleGeometry(r,l,4,8);else geometry=new THREE.CylinderGeometry(r,r,l+2*r,8);const m=new THREE.Mesh(geometry,mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
@@ -1050,13 +1069,15 @@ function updateModelAnimation(d,state,t,dt){
   }
   if(localVelocity.length()<.025)localVelocity.set(0,0);
   if(localVelocity.lengthSq()>.001){
-    const previousZ=localPlayer.position.z;
+    const previousX=localPlayer.position.x,previousZ=localPlayer.position.z;
     localPlayer.position.x+=localVelocity.x*dt;localPlayer.position.z+=localVelocity.y*dt;
     if(finaleDoorPosition&&!finaleDoorOpen&&Math.abs(localPlayer.position.x)<PASSAGE_WIDTH/2+.2){
       const z=finaleDoorPosition.z;
       if(previousZ>=z+.22&&localPlayer.position.z<z+.22)localPlayer.position.z=z+.22;
       else if(previousZ<=z-.22&&localPlayer.position.z>z-.22)localPlayer.position.z=z-.22;
     }
+    const constrained=resolveRoomWallCollision(previousX,previousZ,localPlayer.position.x,localPlayer.position.z);
+    localPlayer.position.x=constrained.x;localPlayer.position.z=constrained.z;
     const angle=Math.atan2(localVelocity.x,localVelocity.y);
     localPlayer.rotation.y+=Math.atan2(Math.sin(angle-localPlayer.rotation.y),Math.cos(angle-localPlayer.rotation.y))*(1-Math.exp(-dt*10));
     sitting=false;sittingBench=null;if(currentEmote!=='propose'){currentEmote='';localPlayer.userData.emoteUntil=0}
